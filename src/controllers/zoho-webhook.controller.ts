@@ -62,7 +62,7 @@ export class ZohoWebhookController {
       const requestData = await fetch(process.env.WORKDAY_URL || '', {
         method: 'POST',
         body: JSON.stringify({
-          requests: body.requests,
+          requests: requests,
           notifications: body.notifications,
         }),
         headers: {
