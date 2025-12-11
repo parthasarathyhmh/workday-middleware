@@ -22,14 +22,14 @@ export class ZohoWebhookController {
     @Body() body: { requests: { request_status: string }; notifications: any },
     @Headers() headers: Record<string, string>,
   ) {
-    // console.log('Received Zoho webhook:', {
-    //   body,
-    //   headers: {
-    //     'x-webhook-key': headers['x-webhook-key'],
-    //     origin: headers.origin,
-    //     referer: headers.referer,
-    //   },
-    // });
+    console.log('Received Zoho webhook:', {
+      body,
+      headers: {
+        'x-webhook-key': headers['x-webhook-key'],
+        origin: headers.origin,
+        referer: headers.referer,
+      },
+    });
 
     const requests = body.requests;
     if (!requests) {
