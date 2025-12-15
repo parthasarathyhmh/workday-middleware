@@ -12,6 +12,7 @@ import {
 import { RedisService } from '../services/redis.service';
 
 interface JobPost {
+  jobpostingID?: string;
   jobcode: string;
   designation: string;
   jobdescription: string;
@@ -45,8 +46,20 @@ export class JobPostController {
 
     const results: JobPostResult[] = [];
 
+    console.log(`[JobPost] Processing ${body.length} job post(s)`);
+
     for (const jobPost of body) {
+      const jobId = jobPost.jobpostingID || 'N/A';
+      const bu = jobPost.bu || 'N/A';
+
+      console.log(
+        `[JobPost] Processing job: ID=${jobId}, BU=${bu}, Posted=${jobPost.posted}`,
+      );
+
       if (!jobPost.bu) {
+        console.log(
+          `[JobPost] Skipping job ${jobId}: bu (business unit) is required`,
+        );
         results.push({
           success: false,
           message: 'bu (business unit) is required',
@@ -55,10 +68,29 @@ export class JobPostController {
         continue;
       }
 
+      // Check if posted is "Y" before saving to Redis
+      if (jobPost.posted !== 'Y') {
+        console.log(
+          `[JobPost] Skipping Redis save for job ${jobId} (BU: ${jobPost.bu}): posted="${jobPost.posted}" (only "Y" is saved to Redis)`,
+        );
+        results.push({
+          success: true,
+          message: `Job post skipped (posted="${jobPost.posted}", only "Y" is saved to Redis)`,
+          bu: jobPost.bu,
+        });
+        continue;
+      }
+
       try {
         // Use bu as the unique key
         const key = `jobpost:${jobPost.bu}`;
+        console.log(
+          `[JobPost] Saving job ${jobId} (BU: ${jobPost.bu}) to Redis with key: ${key}`,
+        );
         await this.redisService.setJson(key, jobPost);
+        console.log(
+          `[JobPost] Successfully saved job ${jobId} (BU: ${jobPost.bu}) to Redis`,
+        );
 
         results.push({
           success: true,
@@ -66,7 +98,10 @@ export class JobPostController {
           bu: jobPost.bu,
         });
       } catch (error) {
-        console.error('Error saving job post to Redis:', error);
+        console.error(
+          `[JobPost] Error saving job ${jobId} (BU: ${jobPost.bu}) to Redis:`,
+          error,
+        );
         results.push({
           success: false,
           message: 'Failed to save job post',
@@ -75,6 +110,10 @@ export class JobPostController {
         });
       }
     }
+
+    console.log(
+      `[JobPost] Completed processing. Results: ${results.length} processed`,
+    );
 
     return {
       success: true,
