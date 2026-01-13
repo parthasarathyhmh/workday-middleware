@@ -10,6 +10,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { RedisService } from '../services/redis.service';
+import { AllowedAccess } from 'src/decorators/allowed-domains.decorator';
 
 interface JobPost {
   jobpostingID?: string;
@@ -122,7 +123,12 @@ export class JobPostController {
       timestamp: new Date().toISOString(),
     };
   }
-
+ @AllowedAccess(
+    process.env.ACCESS_KEY || '',
+    'zoho.com',
+    'zoho.in',
+    'zoho.eu',
+  )
   @Get(':bu')
   @HttpCode(HttpStatus.OK)
   async getJobPost(@Param('bu') bu: string) {

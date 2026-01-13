@@ -33,11 +33,11 @@ export class WebhookKeyGuard implements CanActivate {
     const expectedKey =
       typeof requiredKey === 'string'
         ? requiredKey
-        : process.env.ZOHO_WEBHOOK_KEY;
+        : process.env.ACCESS_KEY;
 
     if (!expectedKey) {
       throw new UnauthorizedException(
-        'Webhook key is not configured. Please set ZOHO_WEBHOOK_KEY environment variable.',
+        'Webhook key is not configured. Please set ACCESS_KEY environment variable.',
       );
     }
 
