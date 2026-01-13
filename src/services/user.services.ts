@@ -14,19 +14,19 @@ export class UserService {
     this.users = [
       {
         id: '1',
-        username: 'testuser1',
-        email: 'test1@example.com',
+        username: 'admin',
+        email: 'admin@example.com',
         password: hashedPassword,
-        name: 'Test User 1',
+        name: 'Admin User',
         createdAt: new Date(),
         updatedAt: new Date(),
       },
       {
         id: '2',
-        username: 'testuser2',
-        email: 'test2@example.com',
+        username: 'testuser',
+        email: 'test@example.com',
         password: hashedPassword,
-        name: 'Test User 2',
+        name: 'Test User',
         createdAt: new Date(),
         updatedAt: new Date(),
       },
@@ -49,7 +49,8 @@ export class UserService {
     plainPassword: string,
     hashedPassword: string,
   ): Promise<boolean> {
-    return bcrypt.compare(plainPassword, hashedPassword);
+    //eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint-no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+    return await bcrypt.compare(plainPassword, hashedPassword);
   }
 
   async createUser(
@@ -58,6 +59,7 @@ export class UserService {
     password: string,
     name: string,
   ): Promise<User> {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const newUser: User = {
@@ -74,9 +76,11 @@ export class UserService {
     return newUser;
   }
 
-  getAllUsers(): Omit<User, 'password'>[] {
-    return this.users.map(({ password, ...userWithoutPassword }) => {
-      return userWithoutPassword;
+  getAllUsers():User[]{
+    return this.users.map((user)=>{
+      // Don't return password
+      const{password, ...userWithoutPassword}=user;
+      return userWithoutPassword as User;
     });
   }
 }

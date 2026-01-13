@@ -8,17 +8,10 @@ import {
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
-
-
-
 import { CurrentUser } from 'src/decorators/current-user.decorator';
 import { Public } from 'src/decorators/public.decorator';
 import { JwtAuthGuard } from 'src/guards/jwt.guard';
 import { AuthService } from 'src/services/auth.service';
-
-/* =======================
-   DTOs
-======================= */
 
 interface LoginDto {
   username: string;
@@ -36,15 +29,13 @@ interface AuthenticatedUser {
   name: string;
 }
 
-/* =======================
-   Controller
-======================= */
+
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  /* ---------- LOGIN ---------- */
+
   @Post('login')
   @Public()
   @HttpCode(HttpStatus.OK)
@@ -70,7 +61,6 @@ export class AuthController {
     };
   }
 
-  /* ---------- PROFILE ---------- */
   @Get('me')
   @UseGuards(JwtAuthGuard)
   getProfile(@CurrentUser() user: AuthenticatedUser) {
@@ -86,7 +76,6 @@ export class AuthController {
     };
   }
 
-  /* ---------- REFRESH TOKEN ---------- */
   @Post('refresh')
   @Public()
   @HttpCode(HttpStatus.OK)
@@ -112,7 +101,7 @@ export class AuthController {
     };
   }
 
-  /* ---------- LOGOUT ---------- */
+ 
   @Post('logout')
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)

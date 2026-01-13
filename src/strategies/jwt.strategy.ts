@@ -2,15 +2,14 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-
 import { TokenPayload } from 'src/services/jwt.service';
 import { UserService } from 'src/services/user.services';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
-    private readonly configService: ConfigService,
-    private readonly userService: UserService,
+    private configService: ConfigService,
+    private userService: UserService,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -27,14 +26,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('User not found');
     }
 
-    /**
-     * The returned object is attached to request.user
-     */
     return {
       id: user.id,
       username: user.username,
       email: user.email,
       name: user.name,
+      accessToken:"",//will be set by guard if needed
+      refreshToken:"",//will be set by guard if needed
       profile: {
         id: user.id,
         username: user.username,
