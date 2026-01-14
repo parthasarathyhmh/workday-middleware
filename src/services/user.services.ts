@@ -4,33 +4,36 @@ import { User } from 'src/entities/user.entity';
 
 @Injectable()
 export class UserService {
-  // Dummy users – in production, this should come from a database
+
   private readonly users: User[] = [];
 
   constructor() {
-    const defaultPassword = 'password123';
-    const hashedPassword = bcrypt.hashSync(defaultPassword, 10);
-
-    this.users = [
-      {
-        id: '1',
-        username: 'admin',
-        email: 'admin@example.com',
-        password: hashedPassword,
-        name: 'Admin User',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
-      {
-        id: '2',
-        username: 'testuser',
-        email: 'test@example.com',
-        password: hashedPassword,
-        name: 'Test User',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
-    ];
+    const envUsers = process.env.DEFAULT_USERS;
+    if (envUsers) {
+    try {
+      const parsedUsers = JSON.parse(envUsers) as any[];
+      if (Array.isArray(parsedUsers)) {
+        this.users = parsedUsers.map((u) => ({
+          id: u.id,
+          username: u.username,
+          email: u.email,
+          password: bcrypt.hashSync(u.password, 10),
+          name: u.name,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        }));
+      }else{
+        this.users=[];
+      }
+    } catch (error) {
+      console.error(
+        'Failed to parse DEFAULT_USERS from environment',
+        error);
+        this.users=[];
+    }
+  }else{
+    this.users=[];
+  }
   }
 
   async findByUsername(username: string): Promise<User | undefined> {
@@ -49,8 +52,7 @@ export class UserService {
     plainPassword: string,
     hashedPassword: string,
   ): Promise<boolean> {
-    //eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint-no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-    return await bcrypt.compare(plainPassword, hashedPassword);
+    return bcrypt.compare(plainPassword, hashedPassword);
   }
 
   async createUser(
@@ -76,7 +78,7 @@ export class UserService {
     return newUser;
   }
 
-  getAllUsers():User[]{
+    getAllUsers():User[]{
     return this.users.map((user)=>{
       // Don't return password
       const{password, ...userWithoutPassword}=user;
