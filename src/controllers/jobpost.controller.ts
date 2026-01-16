@@ -126,12 +126,12 @@ export class JobPostController {
       timestamp: new Date().toISOString(),
     };
   }
- @AllowedAccess(
-    process.env.ACCESS_KEY || '',
-    'zoho.com',
-    'zoho.in',
-    'zoho.eu',
-  )
+//  @AllowedAccess(
+//     process.env.ACCESS_KEY || '',
+//     'zoho.com',
+//     'zoho.in',
+//     'zoho.eu',
+//   )
   @Get(':bu')
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
