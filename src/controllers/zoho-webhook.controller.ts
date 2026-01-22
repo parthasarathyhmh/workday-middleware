@@ -13,12 +13,12 @@ import { AllowedAccess } from '../decorators/allowed-domains.decorator';
 export class ZohoWebhookController {
   @Post('e-sign')
   @HttpCode(HttpStatus.OK)
-  @AllowedAccess(
-    process.env.ZOHO_WEBHOOK_KEY || '',
-    'zoho.com',
-    'zoho.in',
-    'zoho.eu',
-  )
+  // @AllowedAccess(
+  //   process.env.ZOHO_WEBHOOK_KEY || '',
+  //   'zoho.com',
+  //   'zoho.in',
+  //   'zoho.eu',
+  // )
   async receiveWebhook(
     @Body() body: { requests: { request_status: string }; notifications: any },
     @Headers() headers: Record<string, string>,
