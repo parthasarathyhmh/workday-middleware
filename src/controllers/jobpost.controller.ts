@@ -8,8 +8,11 @@ import {
   HttpStatus,
   BadRequestException,
   NotFoundException,
+  UseGuards,
 } from '@nestjs/common';
 import { RedisService } from '../services/redis.service';
+import { AllowedAccess } from 'src/decorators/allowed-domains.decorator';
+import { JwtAuthGuard } from 'src/guards/jwt.guard';
 
 interface JobPost {
   jobpostingID?: string;
@@ -38,6 +41,7 @@ export class JobPostController {
   constructor(private readonly redisService: RedisService) {}
 
   @Post()
+  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.CREATED)
   async saveJobPost(@Body() body: JobPost[]) {
     if (!Array.isArray(body) || body.length === 0) {
@@ -122,8 +126,14 @@ export class JobPostController {
       timestamp: new Date().toISOString(),
     };
   }
-
+//  @AllowedAccess(
+//     process.env.ACCESS_KEY || '',
+//     'zoho.com',
+//     'zoho.in',
+//     'zoho.eu',
+//   )
   @Get(':bu')
+  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   async getJobPost(@Param('bu') bu: string) {
     if (!bu) {
