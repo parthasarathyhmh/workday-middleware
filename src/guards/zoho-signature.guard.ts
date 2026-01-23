@@ -1,11 +1,11 @@
 import {
+  Body,
   CanActivate,
   ExecutionContext,
   Injectable,
   Logger,
   UnauthorizedException,
 } from '@nestjs/common';
-import { Request } from 'express';
 import * as crypto from 'crypto';
 
 @Injectable()
@@ -15,19 +15,19 @@ export class ZohoSignatureGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest<Request & { rawBody?: Buffer }>();
 
-    const signature = request.headers['x-zoho-signature'] as string;
+    const signature = request.headers['x-zs-webhook-signature'] as string;
+    const payload=request.body;
 
     if (!signature) {
       this.logger.warn('Missing x-zoho-signature header');
       throw new UnauthorizedException('Missing x-zoho-signature header');
     }
 
-    const rawBody = request.rawBody;
-    if (!rawBody) {
-      this.logger.error(
-        'Raw body not available. Ensure body-parser is configured with verify callback.',
-      );
-      throw new UnauthorizedException('Webhook verification failed');
+    const payloadString= typeof payload ==='string'?payload:JSON.stringify(payload);
+    
+    if(!payloadString){
+      this.logger.error('Request Body Not Found');
+      throw new UnauthorizedException('Request Body Not Found');
     }
 
     const secret = process.env.ZOHO_WEBHOOK_KEY;
@@ -36,25 +36,42 @@ export class ZohoSignatureGuard implements CanActivate {
       throw new UnauthorizedException('Webhook verification configuration missing');
     }
 
+
+    // const rawBody = request.rawBody;
+
+    // if (!rawBody) {
+    //   this.logger.error(
+    //     'Raw body not available. Ensure body-parser is configured with verify callback.',
+    //   );
+    //   throw new UnauthorizedException('Webhook verification failed');
+    // }
+
+    
+
     const computedSignature = crypto
       .createHmac('sha256', secret)
-      .update(rawBody)
+      .update(payloadString)
       .digest('base64');
 
-    const receivedBuffer = Buffer.from(signature, 'base64');
+      console.log('computedSignature',computedSignature);
+      console.log('signature',signature);
+
+    const signatureBuffer = Buffer.from(signature, 'base64');
     const computedBuffer = Buffer.from(computedSignature, 'base64');
 
-    if (receivedBuffer.length !== computedBuffer.length) {
+    if (signatureBuffer.length !== computedBuffer.length) {
       this.logger.warn(
         `Signature length mismatch. Computed=${computedSignature}, Received=${signature}`,
       );
       throw new UnauthorizedException('Invalid signature');
     }
 
-    if (!crypto.timingSafeEqual(receivedBuffer, computedBuffer)) {
+    if (!crypto.timingSafeEqual(signatureBuffer, computedBuffer)) {
       this.logger.warn('Signature mismatch');
       throw new UnauthorizedException('Invalid signature');
     }
+    
+    this.logger.log('Hashes match,webhook payload is valid!!');
 
     return true;
   }
