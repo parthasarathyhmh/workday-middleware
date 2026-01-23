@@ -5,34 +5,57 @@ import {
   Headers,
   HttpCode,
   HttpStatus,
+  NotFoundException,
   UseGuards,
 } from '@nestjs/common';
 import { AllowedAccess } from '../decorators/allowed-domains.decorator';
+import { ZohoWebhookValidationService } from '../services/zoho-webhook-validation.service';
+import { ZohoSignatureGuard } from 'src/guards/zoho-signature.guard';
 
 @Controller('webhooks/zoho')
 export class ZohoWebhookController {
+  constructor(
+    private readonly validationService: ZohoWebhookValidationService,
+  ) {}
   @Post('e-sign')
   @HttpCode(HttpStatus.OK)
   // @AllowedAccess(
-  //   process.env.ZOHO_WEBHOOK_KEY || '',
+  //   process.env.ACCESS_KEY || '',
   //   'zoho.com',
   //   'zoho.in',
   //   'zoho.eu',
   // )
+  @UseGuards(ZohoSignatureGuard)
   async receiveWebhook(
-    @Body() body: { requests: { request_status: string }; notifications: any },
+    @Body() body: unknown,
+
     @Headers() headers: Record<string, string>,
   ) {
-    console.log('Received Zoho webhook:', {
-      body,headers
-      // headers: {
-      //   'x-webhook-key': headers['x-webhook-key'],
-      //   origin: headers.origin,
-      //   referer: headers.referer,
-      // },
-      
-    });
-console.log(headers)
+    // Validate the webhook body
+
+    if (!this.validationService.validateWebhookBody(body)) {
+      throw new NotFoundException('Invalid JSON request');
+    }
+
+    // After validation, body is typed as ZohoWebhookBody (type guard narrows the type)
+
+    // console.log('Received Zoho webhook:', {
+
+    //   body,
+
+    //   headers: {
+
+    //     'x-webhook-key': headers['x-webhook-key'],
+
+    //     origin: headers.origin,
+
+    //     referer: headers.referer,
+
+    //   },
+
+    // });
+    console.log(headers)
+
     const requests = body.requests;
     if (!requests) {
       return {
@@ -64,7 +87,8 @@ console.log(headers)
       const requestData = await fetch(process.env.WORKDAY_URL || '', {
         method: 'POST',
         body: JSON.stringify({
-          requests: requests,
+          requests: body.requests,
+
           notifications: body.notifications,
         }),
         headers: {
@@ -96,9 +120,12 @@ console.log(headers)
   @Post('summit')
   @HttpCode(HttpStatus.OK)
   @AllowedAccess(
-    process.env.ZOHO_WEBHOOK_KEY || '',
+    process.env.ACCESS_KEY || '',
+
     'zoho.com',
+
     'zoho.in',
+
     'zoho.eu',
   )
   receiveSummitWebhook(
