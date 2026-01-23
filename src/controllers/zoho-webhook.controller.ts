@@ -19,12 +19,12 @@ export class ZohoWebhookController {
   ) {}
   @Post('e-sign')
   @HttpCode(HttpStatus.OK)
-  @AllowedAccess(
-    process.env.ACCESS_KEY || '',
-    'zoho.com',
-    'zoho.in',
-    'zoho.eu',
-  )
+  // @AllowedAccess(
+  //   process.env.ACCESS_KEY || '',
+  //   'zoho.com',
+  //   'zoho.in',
+  //   'zoho.eu',
+  // )
   @UseGuards(ZohoSignatureGuard)
   async receiveWebhook(
     @Body() body: unknown,
@@ -54,6 +54,7 @@ export class ZohoWebhookController {
     //   },
 
     // });
+    console.log(headers)
 
     const requests = body.requests;
     if (!requests) {
