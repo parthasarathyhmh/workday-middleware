@@ -39,22 +39,23 @@ export class ZohoWebhookController {
 
     // After validation, body is typed as ZohoWebhookBody (type guard narrows the type)
 
-    // console.log('Received Zoho webhook:', {
+    console.log('Received Zoho webhook:', {
 
-    //   body,
+      body,
 
-    //   headers: {
+      headers
+      // : {
 
-    //     'x-webhook-key': headers['x-webhook-key'],
+      //   'x-webhook-key': headers['x-webhook-key'],
 
-    //     origin: headers.origin,
+      //   origin: headers.origin,
 
-    //     referer: headers.referer,
+      //   referer: headers.referer,
 
-    //   },
+      // },
 
-    // });
-    console.log(headers)
+    });
+    console.log(headers,"header")
 
     const requests = body.requests;
     if (!requests) {
