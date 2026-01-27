@@ -16,8 +16,8 @@ export class ZohoWebhookValidationService {
 
     // Validate top-level keys
 
-    if (!this.validateString(b.event, 'event')) return false;
-    if (!this.validateString(b.timestamp, 'timestamp')) return false;
+    // if (!this.validateString(b.event, 'event')) return false;
+    // if (!this.validateString(b.timestamp, 'timestamp')) return false;
     if (!this.validateRequests(b.requests)) return false;
     if (!this.validateNotifications(b.notifications)) return false;
     return true;
