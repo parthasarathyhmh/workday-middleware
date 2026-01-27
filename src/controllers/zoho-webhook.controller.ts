@@ -32,30 +32,17 @@ export class ZohoWebhookController {
     @Headers() headers: Record<string, string>,
   ) {
     // Validate the webhook body
-
+    console.log('Received Zoho webhook:', {
+      body,
+      headers,
+    });
     if (!this.validationService.validateWebhookBody(body)) {
       throw new NotFoundException('Invalid JSON request');
     }
 
     // After validation, body is typed as ZohoWebhookBody (type guard narrows the type)
 
-    console.log('Received Zoho webhook:', {
-
-      body,
-
-      headers
-      // : {
-
-      //   'x-webhook-key': headers['x-webhook-key'],
-
-      //   origin: headers.origin,
-
-      //   referer: headers.referer,
-
-      // },
-
-    });
-    console.log(headers,"header")
+    // console.log(headers, 'header');
 
     const requests = body.requests;
     if (!requests) {
