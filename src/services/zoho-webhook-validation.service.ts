@@ -19,7 +19,7 @@ export class ZohoWebhookValidationService {
     // if (!this.validateString(b.event, 'event')) return false;
     // if (!this.validateString(b.timestamp, 'timestamp')) return false;
     if (!this.validateRequests(b.requests)) return false;
-    if (!this.validateNotifications(b.notifications)) return false;
+    // if (!this.validateNotifications(b.notifications)) return false;
     return true;
   }
 
@@ -40,45 +40,45 @@ export class ZohoWebhookValidationService {
 
     if (!this.validateDocumentIds(r.document_ids)) return false;
 
-    if (!this.validateBoolean(r.self_sign, 'requests.self_sign')) return false;
+    // if (!this.validateBoolean(r.self_sign, 'requests.self_sign')) return false;
 
     if (!this.validateString(r.owner_id, 'requests.owner_id')) return false;
 
-    if (!this.validateString(r.request_name, 'requests.request_name'))
-      return false;
+    // if (!this.validateString(r.request_name, 'requests.request_name'))
+    //   return false;
 
-    if (!this.validateNumber(r.modified_time, 'requests.modified_time'))
-      return false;
+    // if (!this.validateNumber(r.modified_time, 'requests.modified_time'))
+    //   return false;
 
     if (!this.validateNumber(r.action_time, 'requests.action_time'))
       return false;
 
-    if (!this.validateBoolean(r.is_deleted, 'requests.is_deleted'))
-      return false;
+    // if (!this.validateBoolean(r.is_deleted, 'requests.is_deleted'))
+    //   return false;
 
-    if (!this.validateBoolean(r.is_sequential, 'requests.is_sequential'))
-      return false;
+    // if (!this.validateBoolean(r.is_sequential, 'requests.is_sequential'))
+    //   return false;
 
-    if (!this.validateString(r.org_id, 'requests.org_id')) return false;
+    // if (!this.validateString(r.org_id, 'requests.org_id')) return false;
 
-    if (!this.validateString(r.owner_first_name, 'requests.owner_first_name'))
-      return false;
+    // if (!this.validateString(r.owner_first_name, 'requests.owner_first_name'))
+    //   return false;
 
-    if (!this.validateString(r.request_type_name, 'requests.request_type_name'))
-      return false;
+    // if (!this.validateString(r.request_type_name, 'requests.request_type_name'))
+    //   return false;
 
-    if (!this.validateString(r.owner_last_name, 'requests.owner_last_name'))
-      return false;
+    // if (!this.validateString(r.owner_last_name, 'requests.owner_last_name'))
+    //   return false;
 
-    if (!this.validateString(r.request_id, 'requests.request_id')) return false;
+    // if (!this.validateString(r.request_id, 'requests.request_id')) return false;
 
-    if (!this.validateString(r.request_type_id, 'requests.request_type_id'))
-      return false;
+    // if (!this.validateString(r.request_type_id, 'requests.request_type_id'))
+    //   return false;
 
-    if (!this.validateString(r.zsdocumentid, 'requests.zsdocumentid'))
-      return false;
+    // if (!this.validateString(r.zsdocumentid, 'requests.zsdocumentid'))
+    //   return false;
 
-    if (!this.validateActions(r.actions)) return false;
+    // if (!this.validateActions(r.actions)) return false;
 
     return true;
   }
@@ -110,49 +110,49 @@ export class ZohoWebhookValidationService {
       )
         return false;
 
-      if (
-        !this.validateNumber(
-          d.document_size,
+      // if (
+      //   !this.validateNumber(
+      //     d.document_size,
 
-          `document_ids[${i}].document_size`,
-        )
-      )
-        return false;
+      //     `document_ids[${i}].document_size`,
+      //   )
+      // )
+      //   return false;
 
-      if (
-        !this.validateString(
-          d.document_order,
+      // if (
+      //   !this.validateString(
+      //     d.document_order,
 
-          `document_ids[${i}].document_order`,
-        )
-      )
-        return false;
+      //     `document_ids[${i}].document_order`,
+      //   )
+      // )
+      //   return false;
 
-      if (
-        !this.validateBoolean(
-          d.is_nom151_present,
+      // if (
+      //   !this.validateBoolean(
+      //     d.is_nom151_present,
 
-          `document_ids[${i}].is_nom151_present`,
-        )
-      )
-        return false;
+      //     `document_ids[${i}].is_nom151_present`,
+      //   )
+      // )
+      //   return false;
 
-      if (
-        !this.validateBoolean(d.is_editable, `document_ids[${i}].is_editable`)
-      )
-        return false;
+      // if (
+      //   !this.validateBoolean(d.is_editable, `document_ids[${i}].is_editable`)
+      // )
+      //   return false;
 
-      if (
-        !this.validateBoolean(
-          d.is_html_content_present,
+      // if (
+      //   !this.validateBoolean(
+      //     d.is_html_content_present,
 
-          `document_ids[${i}].is_html_content_present`,
-        )
-      )
-        return false;
+      //     `document_ids[${i}].is_html_content_present`,
+      //   )
+      // )
+      //   return false;
 
-      if (!this.validateNumber(d.total_pages, `document_ids[${i}].total_pages`))
-        return false;
+      // if (!this.validateNumber(d.total_pages, `document_ids[${i}].total_pages`))
+      //   return false;
 
       if (!this.validateString(d.document_id, `document_ids[${i}].document_id`))
         return false;
