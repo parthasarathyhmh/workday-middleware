@@ -10,21 +10,9 @@ import {
   NotFoundException,
   UseGuards,
 } from '@nestjs/common';
-import { RedisService } from '../services/redis.service';
-import { AllowedAccess } from 'src/decorators/allowed-domains.decorator';
 import { JwtAuthGuard } from 'src/guards/jwt.guard';
-
-interface JobPost {
-  jobpostingID?: string;
-  jobcode: string;
-  designation: string;
-  jobdescription: string;
-  experience: string;
-  job_url: string;
-  bu: string;
-  posted: string;
-  timestamp: string;
-}
+import { JobPost } from 'src/interface/jobPost.interface';
+import { JobPostService } from 'src/services/jobPost.service';
 
 type JobPostResult =
   | {
@@ -38,7 +26,7 @@ type JobPostResult =
 
 @Controller('jobpost')
 export class JobPostController {
-  constructor(private readonly redisService: RedisService) {}
+  constructor(private readonly jobPostService: JobPostService) {}
 
   @Post()
   @UseGuards(JwtAuthGuard)
@@ -87,11 +75,8 @@ export class JobPostController {
 
       try {
         // Use bu as the unique key
-        const key = `jobpost:${jobPost.bu}`;
-        console.log(
-          `[JobPost] Saving job ${jobId} (BU: ${jobPost.bu}) to Redis with key: ${key}`,
-        );
-        await this.redisService.setJson(key, jobPost);
+        console.log(`[JobPost] Saving job ${jobId} (BU: ${jobPost.bu})`);
+        await this.jobPostService.saveJobPost(jobPost);
         console.log(
           `[JobPost] Successfully saved job ${jobId} (BU: ${jobPost.bu}) to Redis`,
         );
@@ -126,12 +111,7 @@ export class JobPostController {
       timestamp: new Date().toISOString(),
     };
   }
-//  @AllowedAccess(
-//     process.env.ACCESS_KEY || '',
-//     'zoho.com',
-//     'zoho.in',
-//     'zoho.eu',
-//   )
+
   @Get(':bu')
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
@@ -141,8 +121,7 @@ export class JobPostController {
     }
 
     try {
-      const key = `jobpost:${bu}`;
-      const jobPost = await this.redisService.getJson<JobPost>(key);
+      const jobPost = await this.jobPostService.findByBu(bu);
 
       if (!jobPost) {
         throw new NotFoundException(`Job post with bu "${bu}" not found`);
