@@ -38,4 +38,10 @@ export class JobPostService {
       select: JOB_POST_PUBLIC_SELECT,
     });
   }
+
+  async getBuList() {
+    return this.jobPostRepo.find({
+      select: { bu: true, originalBu: true },
+    });
+  }
 }

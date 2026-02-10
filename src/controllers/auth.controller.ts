@@ -29,12 +29,9 @@ interface AuthenticatedUser {
   name: string;
 }
 
-
-
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
-
 
   @Post('login')
   @Public()
@@ -101,7 +98,6 @@ export class AuthController {
     };
   }
 
- 
   @Post('logout')
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)

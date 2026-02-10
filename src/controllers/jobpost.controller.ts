@@ -13,6 +13,7 @@ import {
 import { JwtAuthGuard } from 'src/guards/jwt.guard';
 import { JobPost } from 'src/interface/jobPost.interface';
 import { JobPostService } from 'src/services/jobPost.service';
+import { normalizeBu } from 'src/utils/normalizeBu.utils';
 
 type JobPostResult =
   | {
@@ -76,7 +77,11 @@ export class JobPostController {
       try {
         // Use bu as the unique key
         console.log(`[JobPost] Saving job ${jobId} (BU: ${jobPost.bu})`);
-        await this.jobPostService.saveJobPost(jobPost);
+        await this.jobPostService.saveJobPost({
+          ...jobPost,
+          bu: normalizeBu(jobPost.bu),
+          originalBu: jobPost.bu,
+        });
         console.log(
           `[JobPost] Successfully saved job ${jobId} (BU: ${jobPost.bu}) to Redis`,
         );
@@ -121,7 +126,7 @@ export class JobPostController {
     }
 
     try {
-      const jobPost = await this.jobPostService.findByBu(bu);
+      const jobPost = await this.jobPostService.findByBu(normalizeBu(bu));
 
       if (!jobPost) {
         throw new NotFoundException(`Job post with bu "${bu}" not found`);
@@ -130,6 +135,27 @@ export class JobPostController {
       return {
         success: true,
         data: jobPost,
+        timestamp: new Date().toISOString(),
+      };
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      console.error('Error getting job post from Redis:', error);
+      throw new BadRequestException('Failed to retrieve job post from cache');
+    }
+  }
+
+  @Get('bu/list')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  async getBuList() {
+    try {
+      const buList = await this.jobPostService.getBuList();
+      return {
+        success: true,
+        message: 'Bu List.',
+        data: buList,
         timestamp: new Date().toISOString(),
       };
     } catch (error) {

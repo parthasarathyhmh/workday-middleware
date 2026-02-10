@@ -8,4 +8,5 @@ export interface JobPost {
   bu: string;
   posted: string;
   timestamp: string;
+  originalBu?: string;
 }

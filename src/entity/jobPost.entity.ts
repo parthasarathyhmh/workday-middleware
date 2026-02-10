@@ -38,4 +38,7 @@ export class JobPostEntity {
 
   @Column()
   timestamp: string;
+
+  @Column()
+  originalBu: string;
 }
