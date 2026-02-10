@@ -40,13 +40,13 @@ export class JwtTokenService {
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, {
         secret: accessSecret,
-        expiresIn: accessTokenExpiry,
+        expiresIn: accessTokenExpiry as any,
       }),
       this.jwtService.signAsync(
         { sub: payload.sub, type: 'refresh' },
         {
           secret: refreshSecret,
-          expiresIn: refreshTokenExpiry,
+          expiresIn: refreshTokenExpiry as any,
         },
       ),
     ]);

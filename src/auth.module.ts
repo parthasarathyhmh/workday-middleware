@@ -16,15 +16,14 @@ import { JwtAuthGuard } from './guards/jwt.guard';
     //eslint-disable-next-line @typescript-eslint/no-unsafe-call,@typescript-eslint/no-unsafe-member-access
     (JwtModule as any).registerAsync({
       imports: [ConfigModule],
-      useFactory: (configService: ConfigService):JwtModuleOptions => ({
-        secret:
-          configService.get<string>('JWT_SECRET') || 'your-secret-key',
+      useFactory: (configService: ConfigService): JwtModuleOptions => ({
+        secret: configService.get<string>('JWT_SECRET') || 'your-secret-key',
         signOptions: {
-          expiresIn:
-          configService.get<string>('JWT_ACCESS_TOKEN_EXPIRY') || '15m'
+          expiresIn: (configService.get<string>('JWT_ACCESS_TOKEN_EXPIRY') ||
+            '15m') as any,
         },
       }),
-      inject:[ConfigService],
+      inject: [ConfigService],
     }),
   ],
   controllers: [AuthController],
@@ -35,10 +34,6 @@ import { JwtAuthGuard } from './guards/jwt.guard';
     JwtStrategy,
     JwtAuthGuard,
   ],
-  exports: [
-    AuthService,
-    JwtAuthGuard,
-    UserService,
-  ],
+  exports: [AuthService, JwtAuthGuard, UserService],
 })
 export class AuthModule {}
