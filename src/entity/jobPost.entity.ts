@@ -1,19 +1,18 @@
 import {
   Entity,
   Column,
-  CreateDateColumn,
   Index,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
 @Entity({ name: 'job_posts' })
-@Index(['bu'], { unique: true })
+@Index(['jobpostingID'], { unique: true })
 export class JobPostEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
   @Column({ nullable: true })
-  jobpostingID?: string;
+  jobpostingID: string;
 
   @Column()
   jobcode: string;

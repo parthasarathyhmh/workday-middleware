@@ -26,7 +26,7 @@ import { JobPostEntity } from './entity/jobPost.entity';
       password: process.env.DB_PASSWORD ?? '',
       database: process.env.DB_DATABASE,
       entities: [JobPostEntity],
-      synchronize: false,
+      synchronize: true,
     }),
     TypeOrmModule.forFeature([JobPostEntity]),
     AuthModule,

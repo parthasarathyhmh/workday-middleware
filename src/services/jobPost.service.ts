@@ -29,6 +29,13 @@ export class JobPostService {
     });
   }
 
+  async findByJobPostingID(jobpostingID:string){
+    return this.jobPostRepo.findOne({
+      where:{jobpostingID},
+      select:JOB_POST_PUBLIC_SELECT,
+    })
+  }
+
   async saveJobPost(jobPost: JobPost) {
     return this.jobPostRepo.save(jobPost);
   }

@@ -1,5 +1,5 @@
 export interface JobPost {
-  jobpostingID?: string;
+  jobpostingID: string;
   jobcode: string;
   designation: string;
   jobdescription: string;
