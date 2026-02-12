@@ -117,6 +117,33 @@ export class JobPostController {
     };
   }
 
+  @Get()
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  async getAllJobPosts() {
+    try {
+      const jobPost = await this.jobPostService.findAll();
+
+      if (jobPost.length === 0) {
+        return {
+          success: true,
+          data: [],
+          count: 0,
+          timestamp: new Date().toISOString(),
+        };
+      }
+      return {
+        success: true,
+        data: jobPost,
+        count: jobPost.length,
+        timestamp: new Date().toISOString(),
+      };
+    } catch (error) {
+      console.error('Error getting all job posts from Redis:', error);
+      throw new BadRequestException('Failed to retrieve job posts');
+    }
+  }
+
   @Get(':bu')
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
