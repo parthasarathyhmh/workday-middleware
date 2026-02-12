@@ -82,7 +82,7 @@ export class JobPostController {
       }
 
       const existingJob = await this.jobPostService.findByJobPostingID(
-        normalizeBu(jobPost.jobpostingID),
+        jobPost.jobpostingID,
       );
 
       if (existingJob) {

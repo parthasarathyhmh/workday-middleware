@@ -11,7 +11,7 @@ export class JobPostEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ nullable: true })
+  @Column()
   jobpostingID: string;
 
   @Column()
