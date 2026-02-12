@@ -61,14 +61,14 @@ export class JobPostController {
         continue;
       }
 
-      // Check if posted is "Y" before saving to Redis
+      // Check if posted is "Y" before saving to Mysql
       if (jobPost.posted !== 'Y') {
         console.log(
-          `[JobPost] Skipping Redis save for job ${jobId} (BU: ${jobPost.bu}): posted="${jobPost.posted}" (only "Y" is saved to Redis)`,
+          `[JobPost] Skipping Redis save for job ${jobId} (BU: ${jobPost.bu}): posted="${jobPost.posted}" (only "Y" is saved to Mysql)`,
         );
         results.push({
           success: true,
-          message: `Job post skipped (posted="${jobPost.posted}", only "Y" is saved to Redis)`,
+          message: `Job post skipped (posted="${jobPost.posted}", only "Y" is saved to Mysql)`,
           bu: jobPost.bu,
         });
         continue;
@@ -83,7 +83,7 @@ export class JobPostController {
           originalBu: jobPost.bu,
         });
         console.log(
-          `[JobPost] Successfully saved job ${jobId} (BU: ${jobPost.bu}) to Redis`,
+          `[JobPost] Successfully saved job ${jobId} (BU: ${jobPost.bu}) to Mysql`,
         );
 
         results.push({
@@ -93,7 +93,7 @@ export class JobPostController {
         });
       } catch (error) {
         console.error(
-          `[JobPost] Error saving job ${jobId} (BU: ${jobPost.bu}) to Redis:`,
+          `[JobPost] Error saving job ${jobId} (BU: ${jobPost.bu}) to Mysql:`,
           error,
         );
         results.push({
