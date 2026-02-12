@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { JwtAuthGuard } from 'src/guards/jwt.guard';
 import { JobPost } from 'src/interface/jobPost.interface';
+import { jobPostFileLogger } from 'src/logger/jobpost.logger';
 import { JobPostService } from 'src/services/jobPost.service';
 import { normalizeBu } from 'src/utils/normalizeBu.utils';
 
@@ -39,20 +40,25 @@ export class JobPostController {
 
     const results: JobPostResult[] = [];
 
-    console.log(`[JobPost] Processing ${body.length} job post(s)`);
+    jobPostFileLogger.log({
+      level: 'info',
+      message: `Processing ${body.length} job post(s)`,
+    });
 
     for (const jobPost of body) {
       const jobId = jobPost.jobpostingID || 'N/A';
       const bu = jobPost.bu || 'N/A';
 
-      console.log(
-        `[JobPost] Processing job: ID=${jobId}, BU=${bu}, Posted=${jobPost.posted}`,
-      );
+      jobPostFileLogger.log({
+        level: 'debug',
+        message: `Processing job: ID=${jobId}, BU=${bu}, Posted=${jobPost.posted}`,
+      });
 
       if (!jobPost.bu) {
-        console.log(
-          `[JobPost] Skipping job ${jobId}: bu (business unit) is required`,
-        );
+        jobPostFileLogger.log({
+          level: 'error',
+          message: `Skipping job ${jobId}: bu (business unit) is required`,
+        });
         results.push({
           success: false,
           message: 'bu (business unit) is required',
@@ -61,30 +67,52 @@ export class JobPostController {
         continue;
       }
 
-      // Check if posted is "Y" before saving to Mysql
+      // Check if posted is "Y" before saving to Redis
       if (jobPost.posted !== 'Y') {
-        console.log(
-          `[JobPost] Skipping Redis save for job ${jobId} (BU: ${jobPost.bu}): posted="${jobPost.posted}" (only "Y" is saved to Mysql)`,
-        );
+        jobPostFileLogger.log({
+          level: 'error',
+          message: `Skipping mysql save for job ${jobId} (BU: ${jobPost.bu}): posted="${jobPost.posted}"`,
+        });
         results.push({
           success: true,
-          message: `Job post skipped (posted="${jobPost.posted}", only "Y" is saved to Mysql)`,
+          message: `Job post skipped (posted="${jobPost.posted}", only "Y" is saved to Redis)`,
           bu: jobPost.bu,
         });
         continue;
       }
 
+      const existingJob = await this.jobPostService.findByJobPostingID(
+        normalizeBu(jobPost.jobpostingID),
+      );
+
+      if (existingJob) {
+        jobPostFileLogger.log({
+          level: 'error',
+          message: `Job ${jobId} (BU: ${jobPost.bu}) already exists in mysql`,
+        });
+        results.push({
+          success: false,
+          message: 'Job post already exists',
+          jobPost,
+        });
+        continue;
+      }
+
       try {
-        // Use bu as the unique key
-        console.log(`[JobPost] Saving job ${jobId} (BU: ${jobPost.bu})`);
+
+        jobPostFileLogger.log({
+          level: 'debug',
+          message: `Saving job ${jobId} (BU: ${jobPost.bu}) to mysql`,
+        });
         await this.jobPostService.saveJobPost({
           ...jobPost,
           bu: normalizeBu(jobPost.bu),
           originalBu: jobPost.bu,
         });
-        console.log(
-          `[JobPost] Successfully saved job ${jobId} (BU: ${jobPost.bu}) to Mysql`,
-        );
+        jobPostFileLogger.log({
+          level: 'debug',
+          message: `Successfully saved job ${jobId} (BU: ${jobPost.bu})`,
+        });
 
         results.push({
           success: true,
@@ -92,10 +120,10 @@ export class JobPostController {
           bu: jobPost.bu,
         });
       } catch (error) {
-        console.error(
-          `[JobPost] Error saving job ${jobId} (BU: ${jobPost.bu}) to Mysql:`,
-          error,
-        );
+        jobPostFileLogger.log({
+          level: 'error',
+          message: `Error saving job ${jobId} (BU: ${jobPost.bu}) to mysql: ${error instanceof Error ? error.message : 'Unknown error'}. Stack: ${error instanceof Error ? error.stack : 'N/A'}`,
+        });
         results.push({
           success: false,
           message: 'Failed to save job post',
@@ -105,9 +133,10 @@ export class JobPostController {
       }
     }
 
-    console.log(
-      `[JobPost] Completed processing. Results: ${results.length} processed`,
-    );
+    jobPostFileLogger.log({
+      level: 'info',
+      message: `Completed processing. Total jobs processed: ${results.length}`,
+    });
 
     return {
       success: true,
@@ -139,7 +168,10 @@ export class JobPostController {
         timestamp: new Date().toISOString(),
       };
     } catch (error) {
-      console.error('Error getting all job posts from Redis:', error);
+      jobPostFileLogger.log({
+        level: 'error',
+        message: `Error getting all job posts from mysql: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      });
       throw new BadRequestException('Failed to retrieve job posts');
     }
   }
@@ -168,7 +200,10 @@ export class JobPostController {
       if (error instanceof NotFoundException) {
         throw error;
       }
-      console.error('Error getting job post from Redis:', error);
+      jobPostFileLogger.log({
+        level: 'error',
+        message: `Error getting job post from mysql: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      });
       throw new BadRequestException('Failed to retrieve job post from cache');
     }
   }
@@ -189,7 +224,10 @@ export class JobPostController {
       if (error instanceof NotFoundException) {
         throw error;
       }
-      console.error('Error getting job post from Redis:', error);
+      jobPostFileLogger.log({
+        level: 'error',
+        message: `Error getting list from mysql: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      });
       throw new BadRequestException('Failed to retrieve job post from cache');
     }
   }
