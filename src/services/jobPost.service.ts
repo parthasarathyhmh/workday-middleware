@@ -13,6 +13,7 @@ const JOB_POST_PUBLIC_SELECT: FindOptionsSelect<JobPostEntity> = {
   jobdescription: true,
   posted: true,
   timestamp: true,
+  jobpostingID:true,
 };
 
 @Injectable()
@@ -23,7 +24,7 @@ export class JobPostService {
   ) {}
 
   async findByBu(bu: string) {
-    return this.jobPostRepo.findOne({
+    return this.jobPostRepo.find({
       where: { bu },
       select: JOB_POST_PUBLIC_SELECT,
     });

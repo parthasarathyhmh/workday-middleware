@@ -67,15 +67,15 @@ export class JobPostController {
         continue;
       }
 
-      // Check if posted is "Y" before saving to Redis
+      // Check if posted is "Y" before saving to Mysql
       if (jobPost.posted !== 'Y') {
         jobPostFileLogger.log({
           level: 'error',
           message: `Skipping mysql save for job ${jobId} (BU: ${jobPost.bu}): posted="${jobPost.posted}"`,
         });
         results.push({
-          success: true,
-          message: `Job post skipped (posted="${jobPost.posted}", only "Y" is saved to Redis)`,
+          success: false,
+          message: `Job post skipped (posted="${jobPost.posted}", only "Y" is saved to Mysql)`,
           bu: jobPost.bu,
         });
         continue;

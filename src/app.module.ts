@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService} from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ZohoWebhookController } from './controllers/zoho-webhook.controller';
@@ -11,12 +11,26 @@ import { AuthModule } from './auth.module';
 import { JobPostService } from './services/jobPost.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { JobPostEntity } from './entity/jobPost.entity';
+import { Throttle, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '.env',
+    }),
+    ThrottlerModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => [
+        {
+          ttl: configService.get<number>('THROTTLE_TTL') || 60000, // 1 minute
+          limit: configService.get<number>('THROTTLE_LIMIT') || 100, // 100 requests
+          blockDuration:
+            configService.get<number>('THROTTLE_BLOCK_DURATION') || 60000,
+        },
+      ],
     }),
     TypeOrmModule.forRoot({
       type: 'mysql',
@@ -38,6 +52,7 @@ import { JobPostEntity } from './entity/jobPost.entity';
     WebhookKeyGuard,
     DomainRestrictionGuard,
     ZohoWebhookValidationService,
+    { provide: APP_GUARD, useClass: ThrottlerGuard }
   ],
 })
 export class AppModule {}

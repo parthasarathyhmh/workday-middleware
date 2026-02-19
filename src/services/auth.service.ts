@@ -72,7 +72,7 @@ export class AuthService {
   async revokeToken(token: string): Promise<boolean> {
     try {
       await this.jwtTokenService.verifyAccessToken(token);
-      // Optional: store revoked token in Redis / DB blacklist
+      // Optional: store revoked token in Mysql / DB blacklist
       return true;
     } catch (error) {
       console.error('Token revocation failed', error);
