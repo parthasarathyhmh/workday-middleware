@@ -1,9 +1,4 @@
-import {
-  Entity,
-  Column,
-  Index,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Entity, Column, Index, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity({ name: 'job_posts' })
 @Index(['jobpostingID'], { unique: true })
@@ -39,5 +34,11 @@ export class JobPostEntity {
   timestamp: string;
 
   @Column()
-  originalBu: string;
+  'competency hub': string;
+
+  @Column()
+  delivery_hub: string;
+
+  @Column()
+  location: string;
 }

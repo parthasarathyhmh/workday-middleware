@@ -2,7 +2,6 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { UserService } from './user.services';
 import { JwtTokenService, TokenResponse } from './jwt.service';
 
-
 @Injectable()
 export class AuthService {
   constructor(
@@ -39,9 +38,7 @@ export class AuthService {
     return tokens;
   }
 
-  async refreshAccessToken(
-    refreshToken: string,
-  ): Promise<TokenResponse> {
+  async refreshAccessToken(refreshToken: string): Promise<TokenResponse> {
     try {
       const payload =
         await this.jwtTokenService.verifyRefreshToken(refreshToken);

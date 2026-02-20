@@ -13,7 +13,10 @@ const JOB_POST_PUBLIC_SELECT: FindOptionsSelect<JobPostEntity> = {
   jobdescription: true,
   posted: true,
   timestamp: true,
-  jobpostingID:true,
+  jobpostingID: true,
+  'competency hub': true,
+  delivery_hub: true,
+  location: true,
 };
 
 @Injectable()
@@ -30,14 +33,18 @@ export class JobPostService {
     });
   }
 
-  async findByJobPostingID(jobpostingID:string){
+  async findByJobPostingID(jobpostingID: string) {
     return this.jobPostRepo.findOne({
-      where:{jobpostingID},
-      select:JOB_POST_PUBLIC_SELECT,
-    })
+      where: { jobpostingID },
+      select: JOB_POST_PUBLIC_SELECT,
+    });
   }
 
-  async saveJobPost(jobPost: JobPost) {
+  async saveJobPost(
+    jobPost: JobPost & {
+      bu: string;
+    },
+  ) {
     return this.jobPostRepo.save(jobPost);
   }
 
@@ -49,7 +56,67 @@ export class JobPostService {
 
   async getBuList() {
     return this.jobPostRepo.find({
-      select: { bu: true, originalBu: true },
+      select: { bu: true },
     });
+  }
+
+  getBuForJobPost(input: Pick<JobPost, 'competency hub' | 'delivery_hub'>) {
+    if (input['competency hub'] === 'CO-TYPE2') {
+      return 'Cariad';
+    }
+
+    const digitalSolutionsHubs = ['DH-CO-BU-DS'];
+
+    if (
+      input['competency hub'] === 'CO-TYPE1' &&
+      digitalSolutionsHubs.includes(input.delivery_hub)
+    ) {
+      return 'Digital Solutions';
+    }
+
+    const PES = [
+      'DH-CO-BU-PESINC.INC',
+      'DH-CO-BU-PESINC.PES',
+      'DH-CO-BU-PESINC',
+    ];
+
+    if (
+      input['competency hub'] === 'CO-TYPE1' &&
+      PES.includes(input.delivery_hub)
+    ) {
+      return 'Product Engineering Services';
+    }
+
+    if (input['competency hub'] === 'CO-TYPE1') {
+      return input.delivery_hub;
+    }
+  }
+
+  jobPostPayloadValidator(payload: object) {
+    const requiredFields: (keyof JobPost)[] = [
+      'competency hub',
+      'delivery_hub',
+      'designation',
+      'job_url',
+      'jobcode',
+      'jobdescription',
+      'jobpostingID',
+      'location',
+      'posted',
+      'timestamp',
+    ];
+
+    const remainingField: string[] = [];
+
+    for (const field of requiredFields) {
+      if (!payload[field]) {
+        remainingField.push(field);
+      }
+    }
+
+    return {
+      isValid: remainingField.length === 0,
+      missingFields: remainingField,
+    };
   }
 }

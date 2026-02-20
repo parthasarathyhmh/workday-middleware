@@ -14,7 +14,6 @@ import { JwtAuthGuard } from 'src/guards/jwt.guard';
 import { JobPost } from 'src/interface/jobPost.interface';
 import { jobPostFileLogger } from 'src/logger/jobpost.logger';
 import { JobPostService } from 'src/services/jobPost.service';
-import { normalizeBu } from 'src/utils/normalizeBu.utils';
 
 type JobPostResult =
   | {
@@ -26,12 +25,12 @@ type JobPostResult =
     }
   | { success: true; message: string; bu: string };
 
+@UseGuards(JwtAuthGuard)
 @Controller('jobpost')
 export class JobPostController {
   constructor(private readonly jobPostService: JobPostService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.CREATED)
   async saveJobPost(@Body() body: JobPost[]) {
     if (!Array.isArray(body) || body.length === 0) {
@@ -47,21 +46,83 @@ export class JobPostController {
 
     for (const jobPost of body) {
       const jobId = jobPost.jobpostingID || 'N/A';
-      const bu = jobPost.bu || 'N/A';
 
       jobPostFileLogger.log({
         level: 'debug',
-        message: `Processing job: ID=${jobId}, BU=${bu}, Posted=${jobPost.posted}`,
+        message: `Processing job: ID=${jobId}, payload=${JSON.stringify(jobPost)}`,
       });
 
-      if (!jobPost.bu) {
+      const validatedPayload =
+        this.jobPostService.jobPostPayloadValidator(jobPost);
+
+      if (!validatedPayload.isValid) {
         jobPostFileLogger.log({
           level: 'error',
-          message: `Skipping job ${jobId}: bu (business unit) is required`,
+          message: `Missing Field job ${jobId}: ${validatedPayload.missingFields.join(', ')} is required`,
         });
         results.push({
           success: false,
-          message: 'bu (business unit) is required',
+          message: `Missing Field job ${jobId}: ${validatedPayload.missingFields.join(', ')} is required`,
+          jobPost,
+        });
+        continue;
+      }
+
+      if (!jobPost?.['competency hub']) {
+        jobPostFileLogger.log({
+          level: 'error',
+          message: `Skipping job ${jobId}: competency hub is required`,
+        });
+        results.push({
+          success: false,
+          message: 'competency hub is required',
+          jobPost,
+        });
+        continue;
+      }
+      
+      if (
+        jobPost['competency hub'] !== 'CO-TYPE1' &&
+        jobPost['competency hub'] !== 'CO-TYPE2'
+      ) {
+        jobPostFileLogger.log({
+          level: 'error',
+          message: `Skipping job ${jobId}: competency hub value is invalid. Received "${jobPost['competency hub']}", expected "CO-TYPE1" or "CO-TYPE2"`,
+        });
+        results.push({
+          success: false,
+          message: `competency hub value is invalid. Received "${jobPost['competency hub']}", expected "CO-TYPE1" or "CO-TYPE2",
+          jobPost`,
+        });
+        continue;
+      }
+
+      if (!jobPost?.delivery_hub) {
+        jobPostFileLogger.log({
+          level: 'error',
+          message: `Skipping job ${jobId}: delivery hub is required`,
+        });
+        results.push({
+          success: false,
+          message: 'delivery hub is required',
+          jobPost,
+        });
+        continue;
+      }
+
+      const bu = this.jobPostService.getBuForJobPost({
+        'competency hub': jobPost['competency hub'],
+        delivery_hub: jobPost.delivery_hub,
+      });
+
+      if (!bu) {
+        jobPostFileLogger.log({
+          level: 'error',
+          message: `Skipping job ${jobId}: bu (business unit) could not be determined`,
+        });
+        results.push({
+          success: false,
+          message: 'bu (business unit) could not be determined',
           jobPost,
         });
         continue;
@@ -71,12 +132,11 @@ export class JobPostController {
       if (jobPost.posted !== 'Y') {
         jobPostFileLogger.log({
           level: 'error',
-          message: `Skipping mysql save for job ${jobId} (BU: ${jobPost.bu}): posted="${jobPost.posted}"`,
+          message: `Skipping mysql save for job ${jobId}: posted="${jobPost.posted}"`,
         });
         results.push({
           success: false,
-          message: `Job post skipped (posted="${jobPost.posted}", only "Y" is saved to Mysql)`,
-          bu: jobPost.bu,
+          message: `Job post skipped (posted="${jobPost.posted}", only "Y" is saved to Mysql): jobpostingID=${jobId}`,
         });
         continue;
       }
@@ -88,46 +148,43 @@ export class JobPostController {
       if (existingJob) {
         jobPostFileLogger.log({
           level: 'error',
-          message: `Job ${jobId} (BU: ${jobPost.bu}) already exists in mysql`,
+          message: `Job ${jobId} already exists in mysql`,
         });
         results.push({
           success: false,
-          message: 'Job post already exists',
+          message: `Job ${jobId} post already exists in mysql, skipping save`,
           jobPost,
         });
         continue;
       }
 
       try {
-
         jobPostFileLogger.log({
           level: 'debug',
-          message: `Saving job ${jobId} (BU: ${jobPost.bu}) to mysql`,
+          message: `Saving job ${jobId} to mysql`,
         });
         await this.jobPostService.saveJobPost({
           ...jobPost,
-          bu: normalizeBu(jobPost.bu),
-          originalBu: jobPost.bu,
+          bu: bu,
         });
         jobPostFileLogger.log({
           level: 'debug',
-          message: `Successfully saved job ${jobId} (BU: ${jobPost.bu})`,
+          message: `Successfully saved job ${jobId}`,
         });
 
         results.push({
           success: true,
           message: 'Job post saved successfully',
-          bu: jobPost.bu,
+          bu: bu,
         });
       } catch (error) {
         jobPostFileLogger.log({
           level: 'error',
-          message: `Error saving job ${jobId} (BU: ${jobPost.bu}) to mysql: ${error instanceof Error ? error.message : 'Unknown error'}. Stack: ${error instanceof Error ? error.stack : 'N/A'}`,
+          message: `Error saving job ${jobId}  to mysql: ${error instanceof Error ? error.message : 'Unknown error'}. Stack: ${error instanceof Error ? error.stack : 'N/A'}`,
         });
         results.push({
           success: false,
-          message: 'Failed to save job post',
-          bu: jobPost.bu,
+          message: `Failed to save job ${jobId} post to mysql`,
           error: error instanceof Error ? error.message : 'Unknown error',
         });
       }
@@ -147,7 +204,6 @@ export class JobPostController {
   }
 
   @Get()
-  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   async getAllJobPosts() {
     try {
@@ -177,7 +233,6 @@ export class JobPostController {
   }
 
   @Get(':bu')
-  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   async getJobPost(@Param('bu') bu: string) {
     if (!bu) {
@@ -185,7 +240,7 @@ export class JobPostController {
     }
 
     try {
-      const jobPost = await this.jobPostService.findByBu(normalizeBu(bu));
+      const jobPost = await this.jobPostService.findByBu(bu);
 
       if (!jobPost) {
         throw new NotFoundException(`Job post with bu "${bu}" not found`);
@@ -209,7 +264,6 @@ export class JobPostController {
   }
 
   @Get('bu/list')
-  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   async getBuList() {
     try {
