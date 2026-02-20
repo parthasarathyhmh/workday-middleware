@@ -3,10 +3,11 @@ export interface JobPost {
   jobcode: string;
   designation: string;
   jobdescription: string;
-  experience: string;
+  experience?: string;
   job_url: string;
-  bu: string;
   posted: string;
   timestamp: string;
-  originalBu?: string;
+  'competency hub': string;
+  delivery_hub: string;
+  location: string;
 }

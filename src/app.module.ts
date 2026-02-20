@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService} from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ZohoWebhookController } from './controllers/zoho-webhook.controller';
@@ -11,7 +11,7 @@ import { AuthModule } from './auth.module';
 import { JobPostService } from './services/jobPost.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { JobPostEntity } from './entity/jobPost.entity';
-import { Throttle, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 
 @Module({
@@ -52,7 +52,7 @@ import { APP_GUARD } from '@nestjs/core';
     WebhookKeyGuard,
     DomainRestrictionGuard,
     ZohoWebhookValidationService,
-    { provide: APP_GUARD, useClass: ThrottlerGuard }
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],
 })
 export class AppModule {}
