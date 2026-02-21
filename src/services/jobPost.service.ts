@@ -101,7 +101,6 @@ export class JobPostService {
       'jobcode',
       'jobdescription',
       'jobpostingID',
-      'location',
       'posted',
       'timestamp',
     ];

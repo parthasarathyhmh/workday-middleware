@@ -9,5 +9,5 @@ export interface JobPost {
   timestamp: string;
   'competency hub': string;
   delivery_hub: string;
-  location: string;
+  location?: string;
 }
