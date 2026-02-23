@@ -49,13 +49,86 @@ export class JobPostController {
     });
 
     for (const jobPost of body) {
-      const jobId = jobPost.jobpostingID || 'N/A';
+      const jobId = jobPost?.jobpostingID;
+
+      if (!jobId) {
+        jobPostFileLogger.log({
+          level: 'error',
+          message: `Api SaveJobPost: Skipping job: jobpostingID is required. Payload=${JSON.stringify(jobPost)}`,
+        });
+        results.push({
+          success: false,
+          message: `Job post skipped: jobpostingID is required`,
+          jobPost,
+        });
+        continue;
+      }
 
       jobPostFileLogger.log({
         level: 'debug',
         message: `Api SaveJobPost: Processing job: ID=${jobId}, payload=${JSON.stringify(jobPost)}`,
       });
 
+      // Check if posted is "Y" (Save) or "N" (Delete) before processing
+      if (jobPost.posted !== 'Y' && jobPost.posted !== 'N') {
+        jobPostFileLogger.log({
+          level: 'error',
+          message: `Api SaveJobPost: Skipping job ${jobId}: invalid posted value "${jobPost.posted}". Use "Y" for save and "N" for delete.`,
+        });
+        results.push({
+          success: false,
+          message: `Job post skipped: invalid posted value "${jobPost.posted}". Use "Y" for save and "N" for delete. jobpostingID=${jobId}`,
+        });
+        continue;
+      }
+
+      // Code delete job post start
+      if (jobPost.posted === 'N') {
+        jobPostFileLogger.log({
+          level: 'debug',
+          message: `Api SaveJobPost: Deleting job ${jobId}`,
+        });
+        try {
+          const isExists = await this.jobPostService.findByJobPostingID(jobId);
+
+          if (!isExists?.jobpostingID) {
+            jobPostFileLogger.log({
+              level: 'error',
+              message: `Api SaveJobPost: Job ${jobId} does not exist in mysql`,
+            });
+            results.push({
+              success: false,
+              message: `Job post skipped: jobpostingID does not exist in mysql. jobpostingID=${jobId}`,
+            });
+            continue;
+          }
+
+          await this.jobPostService.deleteJobPost(jobId);
+          jobPostFileLogger.log({
+            level: 'debug',
+            message: `Api SaveJobPost: Job ${jobId} deleted successfully`,
+          });
+          results.push({
+            success: true,
+            message: `Job post deleted successfully: jobpostingID=${jobId}`,
+            bu: isExists?.bu || '',
+          });
+          continue;
+        } catch (error) {
+          jobPostFileLogger.log({
+            level: 'error',
+            message: `Api SaveJobPost: Failed to delete job ${jobId}: ${error.message}`,
+          });
+          results.push({
+            success: false,
+            message: `Job post skipped: failed to delete jobpostingID=${jobId}`,
+          });
+          continue;
+        }
+      }
+      // Code delete job post end
+
+      // Code save job post start
       const validatedPayload =
         this.jobPostService.jobPostPayloadValidator(jobPost);
 
@@ -128,19 +201,6 @@ export class JobPostController {
           success: false,
           message: 'bu (business unit) could not be determined',
           jobPost,
-        });
-        continue;
-      }
-
-      // Check if posted is "Y" before saving to Mysql
-      if (jobPost.posted !== 'Y') {
-        jobPostFileLogger.log({
-          level: 'error',
-          message: `Api SaveJobPost: Skipping mysql save for job ${jobId} bu ${bu}: posted="${jobPost.posted}", only "Y" is saved to Mysql`,
-        });
-        results.push({
-          success: false,
-          message: `Job post skipped (posted="${jobPost.posted}" bu="${bu}", only "Y" is saved to Mysql): jobpostingID=${jobId}`,
         });
         continue;
       }

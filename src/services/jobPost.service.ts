@@ -60,6 +60,10 @@ export class JobPostService {
     });
   }
 
+  async deleteJobPost(jobpostingID: string) {
+    return this.jobPostRepo.delete({ jobpostingID });
+  }
+
   getBuForJobPost(input: Pick<JobPost, 'competency hub' | 'delivery_hub'>) {
     if (input['competency hub'] === 'CO-TYPE2') {
       return 'Cariad';
