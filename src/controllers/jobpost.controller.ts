@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { JwtAuthGuard } from 'src/guards/jwt.guard';
 import { JobPost } from 'src/interface/jobPost.interface';
-import { jobPostFileLogger } from 'src/logger/jobpost.logger';
+import { lokiLogger } from 'src/logger/loki.logger';
 import { JobPostService } from 'src/services/jobPost.service';
 
 type JobPostResult =
@@ -34,27 +34,31 @@ export class JobPostController {
   @HttpCode(HttpStatus.CREATED)
   async saveJobPost(@Body() body: JobPost[]) {
     if (!Array.isArray(body) || body.length === 0) {
-      jobPostFileLogger.log({
+      lokiLogger.log({
         level: 'error',
-        message: `Api SaveJobPost: Invalid request body. Expected a non-empty array of job posts.`,
+        message:
+          'Invalid request body. Expected a non-empty array of job posts.',
+        api: 'SaveJobPost',
       });
       throw new BadRequestException('Request body must be a non-empty array');
     }
 
     const results: JobPostResult[] = [];
 
-    jobPostFileLogger.log({
+    lokiLogger.log({
       level: 'info',
-      message: `Api SaveJobPost: Processing ${body.length} job post(s)`,
+      message: `Processing ${body.length} job post(s)`,
+      api: 'SaveJobPost',
     });
 
     for (const jobPost of body) {
       const jobId = jobPost?.jobpostingID;
 
       if (!jobId) {
-        jobPostFileLogger.log({
+        lokiLogger.log({
           level: 'error',
-          message: `Api SaveJobPost: Skipping job: jobpostingID is required. Payload=${JSON.stringify(jobPost)}`,
+          message: `Skipping job: jobpostingID is required. Payload=${JSON.stringify(jobPost)}`,
+          api: 'SaveJobPost',
         });
         results.push({
           success: false,
@@ -64,16 +68,18 @@ export class JobPostController {
         continue;
       }
 
-      jobPostFileLogger.log({
+      lokiLogger.log({
         level: 'debug',
-        message: `Api SaveJobPost: Processing job: ID=${jobId}, payload=${JSON.stringify(jobPost)}`,
+        message: `Processing job: ID=${jobId}, payload=${JSON.stringify(jobPost)}`,
+        api: 'SaveJobPost',
       });
 
       // Check if posted is "Y" (Save) or "N" (Delete) before processing
       if (jobPost.posted !== 'Y' && jobPost.posted !== 'N') {
-        jobPostFileLogger.log({
+        lokiLogger.log({
           level: 'error',
-          message: `Api SaveJobPost: Skipping job ${jobId}: invalid posted value "${jobPost.posted}". Use "Y" for save and "N" for delete.`,
+          message: `Skipping job ${jobId}: invalid posted value "${jobPost.posted}". Use "Y" for save and "N" for delete.`,
+          api: 'SaveJobPost',
         });
         results.push({
           success: false,
@@ -84,17 +90,19 @@ export class JobPostController {
 
       // Code delete job post start
       if (jobPost.posted === 'N') {
-        jobPostFileLogger.log({
+        lokiLogger.log({
           level: 'debug',
-          message: `Api SaveJobPost: Deleting job ${jobId}`,
+          message: `Deleting job ${jobId}`,
+          api: 'SaveJobPost',
         });
         try {
           const isExists = await this.jobPostService.findByJobPostingID(jobId);
 
           if (!isExists?.jobpostingID) {
-            jobPostFileLogger.log({
+            lokiLogger.log({
               level: 'error',
-              message: `Api SaveJobPost: Job ${jobId} does not exist in mysql`,
+              message: `Job ${jobId} does not exist in mysql`,
+              api: 'SaveJobPost',
             });
             results.push({
               success: false,
@@ -104,9 +112,10 @@ export class JobPostController {
           }
 
           await this.jobPostService.deleteJobPost(jobId);
-          jobPostFileLogger.log({
+          lokiLogger.log({
             level: 'debug',
-            message: `Api SaveJobPost: Job ${jobId} deleted successfully`,
+            message: `Job ${jobId} deleted successfully`,
+            api: 'SaveJobPost',
           });
           results.push({
             success: true,
@@ -115,9 +124,10 @@ export class JobPostController {
           });
           continue;
         } catch (error) {
-          jobPostFileLogger.log({
+          lokiLogger.log({
             level: 'error',
-            message: `Api SaveJobPost: Failed to delete job ${jobId}: ${error.message}`,
+            message: `Failed to delete job ${jobId}: ${error.message}`,
+            api: 'SaveJobPost',
           });
           results.push({
             success: false,
@@ -133,9 +143,10 @@ export class JobPostController {
         this.jobPostService.jobPostPayloadValidator(jobPost);
 
       if (!validatedPayload.isValid) {
-        jobPostFileLogger.log({
+        lokiLogger.log({
           level: 'error',
-          message: `Api SaveJobPost: Missing Field job ${jobId}: ${validatedPayload.missingFields.join(', ')} is required`,
+          message: `Missing Field job ${jobId}: ${validatedPayload.missingFields.join(', ')} is required`,
+          api: 'SaveJobPost',
         });
         results.push({
           success: false,
@@ -146,9 +157,10 @@ export class JobPostController {
       }
 
       if (!jobPost?.['competency hub']) {
-        jobPostFileLogger.log({
+        lokiLogger.log({
           level: 'error',
-          message: `Api SaveJobPost: Skipping job ${jobId}: competency hub is required`,
+          message: `Skipping job ${jobId}: competency hub is required`,
+          api: 'SaveJobPost',
         });
         results.push({
           success: false,
@@ -162,9 +174,10 @@ export class JobPostController {
         jobPost['competency hub'] !== 'CO-TYPE1' &&
         jobPost['competency hub'] !== 'CO-TYPE2'
       ) {
-        jobPostFileLogger.log({
+        lokiLogger.log({
           level: 'error',
-          message: `Api SaveJobPost: Skipping job ${jobId}: competency hub value is invalid. Received "${jobPost['competency hub']}", expected "CO-TYPE1" or "CO-TYPE2"`,
+          message: `Skipping job ${jobId}: competency hub value is invalid. Received "${jobPost['competency hub']}", expected "CO-TYPE1" or "CO-TYPE2"`,
+          api: 'SaveJobPost',
         });
         results.push({
           success: false,
@@ -175,9 +188,10 @@ export class JobPostController {
       }
 
       if (!jobPost?.delivery_hub) {
-        jobPostFileLogger.log({
+        lokiLogger.log({
           level: 'error',
-          message: `Api SaveJobPost: Skipping job ${jobId}: delivery hub is required`,
+          message: `Skipping job ${jobId}: delivery hub is required`,
+          api: 'SaveJobPost',
         });
         results.push({
           success: false,
@@ -193,9 +207,10 @@ export class JobPostController {
       });
 
       if (!bu) {
-        jobPostFileLogger.log({
+        lokiLogger.log({
           level: 'error',
-          message: `Api SaveJobPost: Skipping job ${jobId}: bu (business unit) could not be determined`,
+          message: `Skipping job ${jobId}: bu (business unit) could not be determined`,
+          api: 'SaveJobPost',
         });
         results.push({
           success: false,
@@ -210,9 +225,10 @@ export class JobPostController {
       );
 
       if (existingJob) {
-        jobPostFileLogger.log({
+        lokiLogger.log({
           level: 'error',
-          message: `Api SaveJobPost: Job ${jobId}  already exists in mysql. Bu="${bu}"`,
+          message: `Job ${jobId}  already exists in mysql. Bu="${bu}"`,
+          api: 'SaveJobPost',
         });
         results.push({
           success: false,
@@ -223,17 +239,19 @@ export class JobPostController {
       }
 
       try {
-        jobPostFileLogger.log({
+        lokiLogger.log({
           level: 'debug',
-          message: `Api SaveJobPost: Saving job ${jobId} bu ${bu} to mysql`,
+          message: `Saving job ${jobId} bu ${bu} to mysql`,
+          api: 'SaveJobPost',
         });
         await this.jobPostService.saveJobPost({
           ...jobPost,
           bu: bu,
         });
-        jobPostFileLogger.log({
+        lokiLogger.log({
           level: 'debug',
-          message: `Api SaveJobPost: Successfully saved job ${jobId} bu ${bu}`,
+          message: `Successfully saved job ${jobId} bu ${bu}`,
+          api: 'SaveJobPost',
         });
 
         results.push({
@@ -242,9 +260,10 @@ export class JobPostController {
           bu: bu,
         });
       } catch (error) {
-        jobPostFileLogger.log({
+        lokiLogger.log({
           level: 'error',
-          message: `Api SaveJobPost: Error saving job ${jobId}  to mysql: ${error instanceof Error ? error.message : 'Unknown error'}. Stack: ${error instanceof Error ? error.stack : 'N/A'}`,
+          message: `Error saving job ${jobId}  to mysql: ${error instanceof Error ? error.message : 'Unknown error'}. Stack: ${error instanceof Error ? error.stack : 'N/A'}`,
+          api: 'SaveJobPost',
         });
         results.push({
           success: false,
@@ -254,9 +273,10 @@ export class JobPostController {
       }
     }
 
-    jobPostFileLogger.log({
+    lokiLogger.log({
       level: 'info',
-      message: `Api SaveJobPost: Completed processing. Total jobs processed: ${results.length}`,
+      message: `Completed processing. Total jobs processed: ${results.length}`,
+      api: 'SaveJobPost',
     });
 
     return {
@@ -271,16 +291,18 @@ export class JobPostController {
   @HttpCode(HttpStatus.OK)
   async getAllJobPosts() {
     try {
-      jobPostFileLogger.log({
+      lokiLogger.log({
         level: 'debug',
-        message: `Api GetAllJonPosts: Retrieving all job posts from mysql`,
+        message: 'Retrieving all job posts from mysql',
+        api: 'GetAllJobPosts',
       });
       const jobPost = await this.jobPostService.findAll();
 
       if (jobPost.length === 0) {
-        jobPostFileLogger.log({
+        lokiLogger.log({
           level: 'info',
-          message: `Api GetAllJonPosts: No job posts found in mysql`,
+          message: 'No job posts found in mysql',
+          api: 'GetAllJobPosts',
         });
         return {
           success: true,
@@ -290,9 +312,10 @@ export class JobPostController {
         };
       }
 
-      jobPostFileLogger.log({
+      lokiLogger.log({
         level: 'info',
-        message: `Api GetAllJonPosts: Found ${jobPost.length} job posts in mysql, returning results - ${JSON.stringify(jobPost)}`,
+        message: `Found ${jobPost.length} job posts in mysql, returning results - ${JSON.stringify(jobPost)}`,
+        api: 'GetAllJobPosts',
       });
 
       return {
@@ -302,9 +325,10 @@ export class JobPostController {
         timestamp: new Date().toISOString(),
       };
     } catch (error) {
-      jobPostFileLogger.log({
+      lokiLogger.log({
         level: 'error',
-        message: `Api GetAllJonPosts: Error getting all job posts from mysql: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        message: `Error getting all job posts from mysql: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        api: 'GetAllJobPosts',
       });
       throw new BadRequestException('Failed to retrieve job posts');
     }
@@ -313,14 +337,16 @@ export class JobPostController {
   @Get(':bu')
   @HttpCode(HttpStatus.OK)
   async getJobPost(@Param('bu') bu: string) {
-    jobPostFileLogger.log({
+    lokiLogger.log({
       level: 'debug',
-      message: `Api GetJobPostByBu: Retrieving job post for bu "${bu ?? 'N/A'}" from mysql`,
+      message: `Retrieving job post for bu "${bu ?? 'N/A'}" from mysql`,
+      api: 'GetJobPostByBu',
     });
     if (!bu) {
-      jobPostFileLogger.log({
+      lokiLogger.log({
         level: 'error',
-        message: `Api GetJobPostByBu: bu parameter is required.`,
+        message: 'bu parameter is required.',
+        api: 'GetJobPostByBu',
       });
       throw new BadRequestException('bu (business unit) parameter is required');
     }
@@ -329,16 +355,18 @@ export class JobPostController {
       const jobPost = await this.jobPostService.findByBu(bu);
 
       if (jobPost.length === 0) {
-        jobPostFileLogger.log({
+        lokiLogger.log({
           level: 'info',
-          message: `Api GetJobPostByBu: No job post found for bu "${bu}" in mysql`,
+          message: `No job post found for bu "${bu}" in mysql`,
+          api: 'GetJobPostByBu',
         });
         throw new NotFoundException(`Job post with bu "${bu}" not found`);
       }
 
-      jobPostFileLogger.log({
+      lokiLogger.log({
         level: 'info',
-        message: `Api GetJobPostByBu: Found job post ${jobPost.length} for bu "${bu}" in mysql, returning result - ${JSON.stringify(jobPost)}`,
+        message: `Found job post ${jobPost.length} for bu "${bu}" in mysql, returning result - ${JSON.stringify(jobPost)}`,
+        api: 'GetJobPostByBu',
       });
 
       return {
@@ -350,9 +378,10 @@ export class JobPostController {
       if (error instanceof NotFoundException) {
         throw error;
       }
-      jobPostFileLogger.log({
+      lokiLogger.log({
         level: 'error',
-        message: `Api GetJobPostByBu: Error getting job post from mysql: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        message: `Error getting job post from mysql: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        api: 'GetJobPostByBu',
       });
       throw new BadRequestException('Failed to retrieve job post from cache');
     }
@@ -362,16 +391,18 @@ export class JobPostController {
   @HttpCode(HttpStatus.OK)
   async getBuList() {
     try {
-      jobPostFileLogger.log({
+      lokiLogger.log({
         level: 'debug',
-        message: `Api GetBuList: Retrieving bu list from mysql`,
+        message: 'Retrieving bu list from mysql',
+        api: 'GetBuList',
       });
       const buList = await this.jobPostService.getBuList();
 
       if (buList.length === 0) {
-        jobPostFileLogger.log({
+        lokiLogger.log({
           level: 'info',
-          message: `Api GetBuList: No bu found in mysql`,
+          message: 'No bu found in mysql',
+          api: 'GetBuList',
         });
         return {
           success: true,
@@ -381,9 +412,10 @@ export class JobPostController {
         };
       }
 
-      jobPostFileLogger.log({
+      lokiLogger.log({
         level: 'info',
-        message: `Api GetBuList: Found ${buList.length} bu(s) in mysql, returning results - ${JSON.stringify(buList)}`,
+        message: `Found ${buList.length} bu(s) in mysql, returning results - ${JSON.stringify(buList)}`,
+        api: 'GetBuList',
       });
 
       return {
@@ -396,11 +428,20 @@ export class JobPostController {
       if (error instanceof NotFoundException) {
         throw error;
       }
-      jobPostFileLogger.log({
+      lokiLogger.log({
         level: 'error',
-        message: `Api GetBuList: Error getting list from mysql: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        message: `Error getting list from mysql: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        api: 'GetBuList',
       });
       throw new BadRequestException('Failed to retrieve job post from cache');
     }
+  }
+
+  @Get('log/test')
+  @HttpCode(HttpStatus.OK)
+  test() {
+    lokiLogger.info('Test API called 2');
+
+    return 'OK';
   }
 }

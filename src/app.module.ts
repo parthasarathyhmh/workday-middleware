@@ -40,7 +40,7 @@ import { APP_GUARD } from '@nestjs/core';
       password: process.env.DB_PASSWORD ?? '',
       database: process.env.DB_DATABASE,
       entities: [JobPostEntity],
-      synchronize: true,
+      synchronize: false,
     }),
     TypeOrmModule.forFeature([JobPostEntity]),
     AuthModule,
