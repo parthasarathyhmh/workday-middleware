@@ -4,6 +4,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { TokenPayload } from 'src/services/jwt.service';
 import { UserService } from 'src/services/user.services';
+import { decodeEnv } from '../utils/decodeEnv.utils';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -15,7 +16,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
       secretOrKey:
-        configService.get<string>('JWT_SECRET') || 'your-secret-key',
+        decodeEnv(configService.get<string>('JWT_SECRET')) || 'your-secret-key',
     });
   }
 
@@ -31,8 +32,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       username: user.username,
       email: user.email,
       name: user.name,
-      accessToken:"",//will be set by guard if needed
-      refreshToken:"",//will be set by guard if needed
+      accessToken: '', //will be set by guard if needed
+      refreshToken: '', //will be set by guard if needed
       profile: {
         id: user.id,
         username: user.username,

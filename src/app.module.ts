@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { decodeEnv } from './utils/decodeEnv.utils';
 import { ZohoWebhookController } from './controllers/zoho-webhook.controller';
 import { JobPostController } from './controllers/jobpost.controller';
 import { WebhookKeyGuard } from './guards/webhook-key.guard';
@@ -25,20 +26,26 @@ import { APP_GUARD } from '@nestjs/core';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => [
         {
-          ttl: configService.get<number>('THROTTLE_TTL') || 60000, // 1 minute
-          limit: configService.get<number>('THROTTLE_LIMIT') || 100, // 100 requests
+          ttl:
+            Number(decodeEnv(configService.get<string>('THROTTLE_TTL'))) ||
+            60000, // 1 minute
+          limit:
+            Number(decodeEnv(configService.get<string>('THROTTLE_LIMIT'))) ||
+            100, // 100 requests
           blockDuration:
-            configService.get<number>('THROTTLE_BLOCK_DURATION') || 60000,
+            Number(
+              decodeEnv(configService.get<string>('THROTTLE_BLOCK_DURATION')),
+            ) || 60000,
         },
       ],
     }),
     TypeOrmModule.forRoot({
       type: 'mysql',
-      host: process.env.DB_HOST,
-      port: Number(process.env.DB_PORT),
-      username: process.env.DB_USERNAME,
-      password: process.env.DB_PASSWORD ?? '',
-      database: process.env.DB_DATABASE,
+      host: decodeEnv(process.env.DB_HOST),
+      port: Number(decodeEnv(process.env.DB_PORT)),
+      username: decodeEnv(process.env.DB_USERNAME),
+      password: decodeEnv(process.env.DB_PASSWORD) ?? '',
+      database: decodeEnv(process.env.DB_DATABASE),
       entities: [JobPostEntity],
       synchronize: false,
     }),

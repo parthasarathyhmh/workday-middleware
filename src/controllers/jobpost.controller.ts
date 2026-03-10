@@ -13,6 +13,7 @@ import {
 import { JwtAuthGuard } from 'src/guards/jwt.guard';
 import { JobPost } from 'src/interface/jobPost.interface';
 import { lokiLogger } from 'src/logger/loki.logger';
+import { LogMiddleware, LogApi } from 'src/constants/log.constants';
 import { JobPostService } from 'src/services/jobPost.service';
 
 type JobPostResult =
@@ -38,7 +39,8 @@ export class JobPostController {
         level: 'error',
         message:
           'Invalid request body. Expected a non-empty array of job posts.',
-        api: 'SaveJobPost',
+        api: LogApi.SAVE_JOB_POST,
+        middleware: LogMiddleware.JOB_POST,
       });
       throw new BadRequestException('Request body must be a non-empty array');
     }
@@ -48,7 +50,8 @@ export class JobPostController {
     lokiLogger.log({
       level: 'info',
       message: `Processing ${body.length} job post(s)`,
-      api: 'SaveJobPost',
+      api: LogApi.SAVE_JOB_POST,
+      middleware: LogMiddleware.JOB_POST,
     });
 
     for (const jobPost of body) {
@@ -57,8 +60,17 @@ export class JobPostController {
       if (!jobId) {
         lokiLogger.log({
           level: 'error',
-          message: `Skipping job: jobpostingID is required. Payload=${JSON.stringify(jobPost)}`,
-          api: 'SaveJobPost',
+          message: `Skipping job: jobpostingID is required. Payload=${JSON.stringify(
+            {
+              jobpostingID: jobPost?.jobpostingID,
+              bu: (jobPost as any)?.bu,
+              posted: jobPost?.posted,
+              'competency hub': jobPost?.['competency hub'],
+              delivery_hub: jobPost?.delivery_hub,
+            },
+          )}`,
+          api: LogApi.SAVE_JOB_POST,
+          middleware: LogMiddleware.JOB_POST,
         });
         results.push({
           success: false,
@@ -70,8 +82,15 @@ export class JobPostController {
 
       lokiLogger.log({
         level: 'debug',
-        message: `Processing job: ID=${jobId}, payload=${JSON.stringify(jobPost)}`,
-        api: 'SaveJobPost',
+        message: `Processing job: ID=${jobId}, payload=${JSON.stringify({
+          jobpostingID: jobPost?.jobpostingID,
+          bu: (jobPost as any)?.bu,
+          posted: jobPost?.posted,
+          'competency hub': jobPost?.['competency hub'],
+          delivery_hub: jobPost?.delivery_hub,
+        })}`,
+        api: LogApi.SAVE_JOB_POST,
+        middleware: LogMiddleware.JOB_POST,
       });
 
       // Check if posted is "Y" (Save) or "N" (Delete) before processing
@@ -79,7 +98,8 @@ export class JobPostController {
         lokiLogger.log({
           level: 'error',
           message: `Skipping job ${jobId}: invalid posted value "${jobPost.posted}". Use "Y" for save and "N" for delete.`,
-          api: 'SaveJobPost',
+          api: LogApi.SAVE_JOB_POST,
+          middleware: LogMiddleware.JOB_POST,
         });
         results.push({
           success: false,
@@ -93,7 +113,8 @@ export class JobPostController {
         lokiLogger.log({
           level: 'debug',
           message: `Deleting job ${jobId}`,
-          api: 'SaveJobPost',
+          api: LogApi.SAVE_JOB_POST,
+          middleware: LogMiddleware.JOB_POST,
         });
         try {
           const isExists = await this.jobPostService.findByJobPostingID(jobId);
@@ -102,7 +123,8 @@ export class JobPostController {
             lokiLogger.log({
               level: 'error',
               message: `Job ${jobId} does not exist in mysql`,
-              api: 'SaveJobPost',
+              api: LogApi.SAVE_JOB_POST,
+              middleware: LogMiddleware.JOB_POST,
             });
             results.push({
               success: false,
@@ -115,7 +137,8 @@ export class JobPostController {
           lokiLogger.log({
             level: 'debug',
             message: `Job ${jobId} deleted successfully`,
-            api: 'SaveJobPost',
+            api: LogApi.SAVE_JOB_POST,
+            middleware: LogMiddleware.JOB_POST,
           });
           results.push({
             success: true,
@@ -127,7 +150,8 @@ export class JobPostController {
           lokiLogger.log({
             level: 'error',
             message: `Failed to delete job ${jobId}: ${error.message}`,
-            api: 'SaveJobPost',
+            api: LogApi.SAVE_JOB_POST,
+            middleware: LogMiddleware.JOB_POST,
           });
           results.push({
             success: false,
@@ -146,7 +170,8 @@ export class JobPostController {
         lokiLogger.log({
           level: 'error',
           message: `Missing Field job ${jobId}: ${validatedPayload.missingFields.join(', ')} is required`,
-          api: 'SaveJobPost',
+          api: LogApi.SAVE_JOB_POST,
+          middleware: LogMiddleware.JOB_POST,
         });
         results.push({
           success: false,
@@ -160,7 +185,8 @@ export class JobPostController {
         lokiLogger.log({
           level: 'error',
           message: `Skipping job ${jobId}: competency hub is required`,
-          api: 'SaveJobPost',
+          api: LogApi.SAVE_JOB_POST,
+          middleware: LogMiddleware.JOB_POST,
         });
         results.push({
           success: false,
@@ -177,7 +203,8 @@ export class JobPostController {
         lokiLogger.log({
           level: 'error',
           message: `Skipping job ${jobId}: competency hub value is invalid. Received "${jobPost['competency hub']}", expected "CO-TYPE1" or "CO-TYPE2"`,
-          api: 'SaveJobPost',
+          api: LogApi.SAVE_JOB_POST,
+          middleware: LogMiddleware.JOB_POST,
         });
         results.push({
           success: false,
@@ -191,7 +218,8 @@ export class JobPostController {
         lokiLogger.log({
           level: 'error',
           message: `Skipping job ${jobId}: delivery hub is required`,
-          api: 'SaveJobPost',
+          api: LogApi.SAVE_JOB_POST,
+          middleware: LogMiddleware.JOB_POST,
         });
         results.push({
           success: false,
@@ -210,7 +238,8 @@ export class JobPostController {
         lokiLogger.log({
           level: 'error',
           message: `Skipping job ${jobId}: bu (business unit) could not be determined`,
-          api: 'SaveJobPost',
+          api: LogApi.SAVE_JOB_POST,
+          middleware: LogMiddleware.JOB_POST,
         });
         results.push({
           success: false,
@@ -228,7 +257,8 @@ export class JobPostController {
         lokiLogger.log({
           level: 'error',
           message: `Job ${jobId}  already exists in mysql. Bu="${bu}"`,
-          api: 'SaveJobPost',
+          api: LogApi.SAVE_JOB_POST,
+          middleware: LogMiddleware.JOB_POST,
         });
         results.push({
           success: false,
@@ -242,7 +272,8 @@ export class JobPostController {
         lokiLogger.log({
           level: 'debug',
           message: `Saving job ${jobId} bu ${bu} to mysql`,
-          api: 'SaveJobPost',
+          api: LogApi.SAVE_JOB_POST,
+          middleware: LogMiddleware.JOB_POST,
         });
         await this.jobPostService.saveJobPost({
           ...jobPost,
@@ -251,7 +282,8 @@ export class JobPostController {
         lokiLogger.log({
           level: 'debug',
           message: `Successfully saved job ${jobId} bu ${bu}`,
-          api: 'SaveJobPost',
+          api: LogApi.SAVE_JOB_POST,
+          middleware: LogMiddleware.JOB_POST,
         });
 
         results.push({
@@ -263,7 +295,8 @@ export class JobPostController {
         lokiLogger.log({
           level: 'error',
           message: `Error saving job ${jobId}  to mysql: ${error instanceof Error ? error.message : 'Unknown error'}. Stack: ${error instanceof Error ? error.stack : 'N/A'}`,
-          api: 'SaveJobPost',
+          api: LogApi.SAVE_JOB_POST,
+          middleware: LogMiddleware.JOB_POST,
         });
         results.push({
           success: false,
@@ -275,8 +308,9 @@ export class JobPostController {
 
     lokiLogger.log({
       level: 'info',
-      message: `Completed processing. Total jobs processed: ${results.length}`,
-      api: 'SaveJobPost',
+      message: `Completed processing. Total jobs processed: ${results.length}, Success: ${results.filter((r) => r.success).length}, Failed: ${results.filter((r) => !r.success).length}`,
+      api: LogApi.SAVE_JOB_POST,
+      middleware: LogMiddleware.JOB_POST,
     });
 
     return {
@@ -294,7 +328,8 @@ export class JobPostController {
       lokiLogger.log({
         level: 'debug',
         message: 'Retrieving all job posts from mysql',
-        api: 'GetAllJobPosts',
+        api: LogApi.GET_ALL_JOB_POSTS,
+        middleware: LogMiddleware.JOB_POST,
       });
       const jobPost = await this.jobPostService.findAll();
 
@@ -302,7 +337,8 @@ export class JobPostController {
         lokiLogger.log({
           level: 'info',
           message: 'No job posts found in mysql',
-          api: 'GetAllJobPosts',
+          api: LogApi.GET_ALL_JOB_POSTS,
+          middleware: LogMiddleware.JOB_POST,
         });
         return {
           success: true,
@@ -314,8 +350,9 @@ export class JobPostController {
 
       lokiLogger.log({
         level: 'info',
-        message: `Found ${jobPost.length} job posts in mysql, returning results - ${JSON.stringify(jobPost)}`,
-        api: 'GetAllJobPosts',
+        message: `Found ${jobPost.length} job posts in mysql.`,
+        api: LogApi.GET_ALL_JOB_POSTS,
+        middleware: LogMiddleware.JOB_POST,
       });
 
       return {
@@ -328,7 +365,8 @@ export class JobPostController {
       lokiLogger.log({
         level: 'error',
         message: `Error getting all job posts from mysql: ${error instanceof Error ? error.message : 'Unknown error'}`,
-        api: 'GetAllJobPosts',
+        api: LogApi.GET_ALL_JOB_POSTS,
+        middleware: LogMiddleware.JOB_POST,
       });
       throw new BadRequestException('Failed to retrieve job posts');
     }
@@ -340,13 +378,15 @@ export class JobPostController {
     lokiLogger.log({
       level: 'debug',
       message: `Retrieving job post for bu "${bu ?? 'N/A'}" from mysql`,
-      api: 'GetJobPostByBu',
+      api: LogApi.GET_JOB_POST_BY_BU,
+      middleware: LogMiddleware.JOB_POST,
     });
     if (!bu) {
       lokiLogger.log({
         level: 'error',
         message: 'bu parameter is required.',
-        api: 'GetJobPostByBu',
+        api: LogApi.GET_JOB_POST_BY_BU,
+        middleware: LogMiddleware.JOB_POST,
       });
       throw new BadRequestException('bu (business unit) parameter is required');
     }
@@ -358,15 +398,17 @@ export class JobPostController {
         lokiLogger.log({
           level: 'info',
           message: `No job post found for bu "${bu}" in mysql`,
-          api: 'GetJobPostByBu',
+          api: LogApi.GET_JOB_POST_BY_BU,
+          middleware: LogMiddleware.JOB_POST,
         });
         throw new NotFoundException(`Job post with bu "${bu}" not found`);
       }
 
       lokiLogger.log({
         level: 'info',
-        message: `Found job post ${jobPost.length} for bu "${bu}" in mysql, returning result - ${JSON.stringify(jobPost)}`,
-        api: 'GetJobPostByBu',
+        message: `Found job post ${jobPost.length} for bu "${bu}" in mysql.`,
+        api: LogApi.GET_JOB_POST_BY_BU,
+        middleware: LogMiddleware.JOB_POST,
       });
 
       return {
@@ -381,7 +423,8 @@ export class JobPostController {
       lokiLogger.log({
         level: 'error',
         message: `Error getting job post from mysql: ${error instanceof Error ? error.message : 'Unknown error'}`,
-        api: 'GetJobPostByBu',
+        api: LogApi.GET_JOB_POST_BY_BU,
+        middleware: LogMiddleware.JOB_POST,
       });
       throw new BadRequestException('Failed to retrieve job post from cache');
     }
@@ -394,7 +437,8 @@ export class JobPostController {
       lokiLogger.log({
         level: 'debug',
         message: 'Retrieving bu list from mysql',
-        api: 'GetBuList',
+        api: LogApi.GET_BU_LIST,
+        middleware: LogMiddleware.JOB_POST,
       });
       const buList = await this.jobPostService.getBuList();
 
@@ -402,7 +446,8 @@ export class JobPostController {
         lokiLogger.log({
           level: 'info',
           message: 'No bu found in mysql',
-          api: 'GetBuList',
+          api: LogApi.GET_BU_LIST,
+          middleware: LogMiddleware.JOB_POST,
         });
         return {
           success: true,
@@ -414,8 +459,9 @@ export class JobPostController {
 
       lokiLogger.log({
         level: 'info',
-        message: `Found ${buList.length} bu(s) in mysql, returning results - ${JSON.stringify(buList)}`,
-        api: 'GetBuList',
+        message: `Found ${buList.length} bu(s) in mysql.`,
+        api: LogApi.GET_BU_LIST,
+        middleware: LogMiddleware.JOB_POST,
       });
 
       return {
@@ -431,17 +477,10 @@ export class JobPostController {
       lokiLogger.log({
         level: 'error',
         message: `Error getting list from mysql: ${error instanceof Error ? error.message : 'Unknown error'}`,
-        api: 'GetBuList',
+        api: LogApi.GET_BU_LIST,
+        middleware: LogMiddleware.JOB_POST,
       });
       throw new BadRequestException('Failed to retrieve job post from cache');
     }
-  }
-
-  @Get('log/test')
-  @HttpCode(HttpStatus.OK)
-  test() {
-    lokiLogger.info('Test API called 2');
-
-    return 'OK';
   }
 }

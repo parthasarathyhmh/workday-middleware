@@ -8,6 +8,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { UserService } from './services/user.services';
 import { JwtTokenService } from './services/jwt.service';
 import { JwtAuthGuard } from './guards/jwt.guard';
+import { decodeEnv } from './utils/decodeEnv.utils';
 
 @Module({
   imports: [
@@ -17,10 +18,13 @@ import { JwtAuthGuard } from './guards/jwt.guard';
     (JwtModule as any).registerAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService): JwtModuleOptions => ({
-        secret: configService.get<string>('JWT_SECRET') || 'your-secret-key',
+        secret:
+          decodeEnv(configService.get<string>('JWT_SECRET')) ||
+          'your-secret-key',
         signOptions: {
-          expiresIn: (configService.get<string>('JWT_ACCESS_TOKEN_EXPIRY') ||
-            '15m') as any,
+          expiresIn: (decodeEnv(
+            configService.get<string>('JWT_ACCESS_TOKEN_EXPIRY'),
+          ) || '15m') as any,
         },
       }),
       inject: [ConfigService],

@@ -1,39 +1,37 @@
 import { Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { User } from 'src/entities/user.entity';
+import { decodeEnv } from '../utils/decodeEnv.utils';
 
 @Injectable()
 export class UserService {
-
   private readonly users: User[] = [];
 
   constructor() {
-    const envUsers = process.env.DEFAULT_USERS;
+    const envUsers = decodeEnv(process.env.DEFAULT_USERS);
     if (envUsers) {
-    try {
-      const parsedUsers = JSON.parse(envUsers) as any[];
-      if (Array.isArray(parsedUsers)) {
-        this.users = parsedUsers.map((u) => ({
-          id: u.id,
-          username: u.username,
-          email: u.email,
-          password: bcrypt.hashSync(u.password, 10),
-          name: u.name,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        }));
-      }else{
-        this.users=[];
+      try {
+        const parsedUsers = JSON.parse(envUsers) as any[];
+        if (Array.isArray(parsedUsers)) {
+          this.users = parsedUsers.map((u) => ({
+            id: u.id,
+            username: u.username,
+            email: u.email,
+            password: bcrypt.hashSync(u.password, 10),
+            name: u.name,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          }));
+        } else {
+          this.users = [];
+        }
+      } catch (error) {
+        console.error('Failed to parse DEFAULT_USERS from environment', error);
+        this.users = [];
       }
-    } catch (error) {
-      console.error(
-        'Failed to parse DEFAULT_USERS from environment',
-        error);
-        this.users=[];
+    } else {
+      this.users = [];
     }
-  }else{
-    this.users=[];
-  }
   }
 
   async findByUsername(username: string): Promise<User | undefined> {
@@ -61,7 +59,6 @@ export class UserService {
     password: string,
     name: string,
   ): Promise<User> {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const newUser: User = {
@@ -78,10 +75,10 @@ export class UserService {
     return newUser;
   }
 
-    getAllUsers():User[]{
-    return this.users.map((user)=>{
+  getAllUsers(): User[] {
+    return this.users.map((user) => {
       // Don't return password
-      const{password, ...userWithoutPassword}=user;
+      const { password, ...userWithoutPassword } = user;
       return userWithoutPassword as User;
     });
   }
