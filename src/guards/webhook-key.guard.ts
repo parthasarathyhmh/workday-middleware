@@ -7,6 +7,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import { WEBHOOK_KEY_METADATA } from '../decorators/webhook-key.decorator';
+import { decodeEnv } from '../utils/decodeEnv.utils';
 
 @Injectable()
 export class WebhookKeyGuard implements CanActivate {
@@ -33,7 +34,7 @@ export class WebhookKeyGuard implements CanActivate {
     const expectedKey =
       typeof requiredKey === 'string'
         ? requiredKey
-        : process.env.ACCESS_KEY;
+        : decodeEnv(process.env.ACCESS_KEY);
 
     if (!expectedKey) {
       throw new UnauthorizedException(

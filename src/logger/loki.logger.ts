@@ -1,13 +1,14 @@
 import 'dotenv/config';
 import winston from 'winston';
 import LokiTransport from 'winston-loki';
+import { decodeEnv } from '../utils/decodeEnv.utils';
 
 export const lokiLogger = winston.createLogger({
   level: 'debug',
   format: winston.format.json(),
   transports: [
     new LokiTransport({
-      host: `${process.env.LOKI_HOST}`,
+      host: `${decodeEnv(process.env.LOKI_HOST)}`,
       labels: { app: 'workday-add-auth' },
       json: true,
       batching: false,

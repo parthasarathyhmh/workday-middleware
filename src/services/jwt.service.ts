@@ -1,6 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
+import { decodeEnv } from '../utils/decodeEnv.utils';
 
 export interface TokenPayload {
   sub: string; // user id
@@ -25,13 +26,19 @@ export class JwtTokenService {
 
   async generateTokens(payload: TokenPayload): Promise<TokenResponse> {
     const accessTokenExpiry =
-      this.configService.get<string>('JWT_ACCESS_TOKEN_EXPIRY') || '15m';
+      decodeEnv(this.configService.get<string>('JWT_ACCESS_TOKEN_EXPIRY')) ||
+      '15m';
 
     const refreshTokenExpiry =
-      this.configService.get<string>('JWT_REFRESH_TOKEN_EXPIRY') || '7d';
+      decodeEnv(this.configService.get<string>('JWT_REFRESH_TOKEN_EXPIRY')) ||
+      '7d';
 
-    const accessSecret = this.configService.get<string>('JWT_SECRET');
-    const refreshSecret = this.configService.get<string>('JWT_REFRESH_SECRET');
+    const accessSecret = decodeEnv(
+      this.configService.get<string>('JWT_SECRET'),
+    );
+    const refreshSecret = decodeEnv(
+      this.configService.get<string>('JWT_REFRESH_SECRET'),
+    );
 
     if (!accessSecret || !refreshSecret) {
       throw new Error('JWT secrets are not configured');
@@ -62,7 +69,7 @@ export class JwtTokenService {
   async verifyAccessToken(token: string): Promise<TokenPayload> {
     try {
       return await this.jwtService.verifyAsync<TokenPayload>(token, {
-        secret: this.configService.get<string>('JWT_SECRET'),
+        secret: decodeEnv(this.configService.get<string>('JWT_SECRET')),
       });
     } catch {
       throw new UnauthorizedException('Invalid or expired access token');
@@ -75,7 +82,7 @@ export class JwtTokenService {
         sub: string;
         type: string;
       }>(token, {
-        secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
+        secret: decodeEnv(this.configService.get<string>('JWT_REFRESH_SECRET')),
       });
 
       if (payload.type !== 'refresh') {

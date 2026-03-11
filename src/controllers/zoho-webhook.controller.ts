@@ -8,9 +8,12 @@ import {
   NotFoundException,
   UseGuards,
 } from '@nestjs/common';
-import { AllowedAccess } from '../decorators/allowed-domains.decorator';
 import { ZohoWebhookValidationService } from '../services/zoho-webhook-validation.service';
 import { ZohoSignatureGuard } from 'src/guards/zoho-signature.guard';
+import { decodeEnv } from '../utils/decodeEnv.utils';
+import { lokiLogger } from 'src/logger/loki.logger';
+import { LogApi, LogMiddleware } from 'src/constants/log.constants';
+import { ZohoWebhookBody } from 'src/types/zoho-webhook.types';
 
 @Controller('webhooks/zoho')
 export class ZohoWebhookController {
@@ -19,24 +22,38 @@ export class ZohoWebhookController {
   ) {}
   @Post('e-sign')
   @HttpCode(HttpStatus.OK)
-  // @AllowedAccess(
-  //   process.env.ACCESS_KEY || '',
-  //   'zoho.com',
-  //   'zoho.in',
-  //   'zoho.eu',
-  // )
   @UseGuards(ZohoSignatureGuard)
   async receiveWebhook(
     @Body() body: unknown,
 
     @Headers() headers: Record<string, string>,
   ) {
+    // Extract partial info safely for logging, avoiding full payload
+    const safeBody = body as Partial<ZohoWebhookBody>;
+    const requestInfo = safeBody?.requests
+      ? {
+          request_id: safeBody?.requests?.request_id,
+          request_status: safeBody?.requests?.request_status,
+          request_name: safeBody?.requests?.request_name,
+          owner_email: safeBody?.requests?.owner_email,
+        }
+      : 'No requests object';
+
     // Validate the webhook body
-    console.log('Received Zoho webhook:', {
-      body,
-      headers,
+    lokiLogger.log({
+      level: 'info',
+      message: `Received Zoho webhook. Request Info: ${JSON.stringify(requestInfo)}`,
+      api: LogApi.E_SIGN,
+      middleware: LogMiddleware.ZOHO_WEBHOOK,
     });
+
     if (!this.validationService.validateWebhookBody(body)) {
+      lokiLogger.log({
+        level: 'error',
+        message: `Invalid JSON request`,
+        api: LogApi.E_SIGN,
+        middleware: LogMiddleware.ZOHO_WEBHOOK,
+      });
       throw new NotFoundException('Invalid JSON request');
     }
 
@@ -46,6 +63,12 @@ export class ZohoWebhookController {
 
     const requests = body.requests;
     if (!requests) {
+      lokiLogger.log({
+        level: 'error',
+        message: `Request is required`,
+        api: LogApi.E_SIGN,
+        middleware: LogMiddleware.ZOHO_WEBHOOK,
+      });
       return {
         success: false,
         message: 'Request is required',
@@ -54,6 +77,12 @@ export class ZohoWebhookController {
     }
 
     if (!requests.request_status) {
+      lokiLogger.log({
+        level: 'error',
+        message: `Request status is required`,
+        api: LogApi.E_SIGN,
+        middleware: LogMiddleware.ZOHO_WEBHOOK,
+      });
       return {
         success: false,
         message: 'Request status is required',
@@ -63,6 +92,12 @@ export class ZohoWebhookController {
 
     const requestStatus = requests.request_status;
     if (requestStatus !== 'completed') {
+      lokiLogger.log({
+        level: 'error',
+        message: `Request status is not completed`,
+        api: LogApi.E_SIGN,
+        middleware: LogMiddleware.ZOHO_WEBHOOK,
+      });
       return {
         success: false,
         message: 'Request status is not completed',
@@ -72,22 +107,30 @@ export class ZohoWebhookController {
 
     try {
       // basic auth, post method
-      const requestData = await fetch(process.env.WORKDAY_URL || '', {
-        method: 'POST',
-        body: JSON.stringify({
-          requests: body.requests,
+      const requestData = await fetch(
+        decodeEnv(process.env.WORKDAY_URL) || '',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            requests: body.requests,
 
-          notifications: body.notifications,
-        }),
-        headers: {
-          Authorization: `Basic ${Buffer.from(`${process.env.WORKDAY_USERNAME}:${process.env.WORKDAY_PASS}`).toString('base64')}`,
-          // 'Content-Type': 'application/json',
+            notifications: body.notifications,
+          }),
+          headers: {
+            Authorization: `Basic ${Buffer.from(`${decodeEnv(process.env.WORKDAY_USERNAME)}:${decodeEnv(process.env.WORKDAY_PASS)}`).toString('base64')}`,
+            // 'Content-Type': 'application/json',
+          },
         },
-      });
+      );
 
       const response = await requestData.text();
 
-      console.log('Response from Workday:', response);
+      lokiLogger.log({
+        level: 'info',
+        message: `Response from Workday. Status: ${requestData.status}. Body preview: ${response.substring(0, 200)}`,
+        api: LogApi.E_SIGN,
+        middleware: LogMiddleware.ZOHO_WEBHOOK,
+      });
 
       return {
         success: true,
@@ -95,7 +138,12 @@ export class ZohoWebhookController {
         timestamp: new Date().toISOString(),
       };
     } catch (error) {
-      console.log('Error from Workday:', error);
+      lokiLogger.log({
+        level: 'error',
+        message: `Error from Workday: ${error instanceof Error ? error.message : String(error)}`,
+        api: LogApi.E_SIGN,
+        middleware: LogMiddleware.ZOHO_WEBHOOK,
+      });
 
       return {
         success: false,
@@ -103,37 +151,5 @@ export class ZohoWebhookController {
         timestamp: new Date().toISOString(),
       };
     }
-  }
-
-  @Post('summit')
-  @HttpCode(HttpStatus.OK)
-  @AllowedAccess(
-    process.env.ACCESS_KEY || '',
-
-    'zoho.com',
-
-    'zoho.in',
-
-    'zoho.eu',
-  )
-  receiveSummitWebhook(
-    @Body() body: Record<string, unknown>,
-    @Headers() headers: Record<string, string>,
-  ) {
-    console.log('Received Zoho Summit webhook:', {
-      body,
-      headers: {
-        'x-webhook-key': headers['x-webhook-key'],
-        origin: headers.origin,
-        referer: headers.referer,
-      },
-    });
-
-    return {
-      success: true,
-      message: 'Summit webhook received successfully',
-      timestamp: new Date().toISOString(),
-      data: body,
-    };
   }
 }
