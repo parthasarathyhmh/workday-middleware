@@ -101,7 +101,7 @@ export class AuthController {
   @Post('logout')
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
-  async logout(@CurrentUser() user: AuthenticatedUser) {
+  logout(@CurrentUser() user: AuthenticatedUser) {
     return {
       success: true,
       message: 'Logged out successfully',

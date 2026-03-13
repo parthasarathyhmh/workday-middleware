@@ -40,17 +40,11 @@ export class ZohoWebhookController {
       : 'No requests object';
 
     // Validate the webhook body
-    lokiLogger.log({
-      level: 'info',
-      message: `Received Zoho webhook. Request Info: ${JSON.stringify(requestInfo)}`,
-      api: LogApi.E_SIGN,
-      middleware: LogMiddleware.ZOHO_WEBHOOK,
-    });
-
     if (!this.validationService.validateWebhookBody(body)) {
       lokiLogger.log({
         level: 'error',
-        message: `Invalid JSON request`,
+        message: `Invalid JSON request. Request Info: ${JSON.stringify(requestInfo)}`,
+        status: 'failed',
         api: LogApi.E_SIGN,
         middleware: LogMiddleware.ZOHO_WEBHOOK,
       });
@@ -59,13 +53,12 @@ export class ZohoWebhookController {
 
     // After validation, body is typed as ZohoWebhookBody (type guard narrows the type)
 
-    // console.log(headers, 'header');
-
     const requests = body.requests;
     if (!requests) {
       lokiLogger.log({
         level: 'error',
         message: `Request is required`,
+        status: 'failed',
         api: LogApi.E_SIGN,
         middleware: LogMiddleware.ZOHO_WEBHOOK,
       });
@@ -80,6 +73,7 @@ export class ZohoWebhookController {
       lokiLogger.log({
         level: 'error',
         message: `Request status is required`,
+        status: 'failed',
         api: LogApi.E_SIGN,
         middleware: LogMiddleware.ZOHO_WEBHOOK,
       });
@@ -94,7 +88,8 @@ export class ZohoWebhookController {
     if (requestStatus !== 'completed') {
       lokiLogger.log({
         level: 'error',
-        message: `Request status is not completed`,
+        message: `Request status is not completed. Status: ${requestStatus}`,
+        status: 'failed',
         api: LogApi.E_SIGN,
         middleware: LogMiddleware.ZOHO_WEBHOOK,
       });
@@ -113,34 +108,46 @@ export class ZohoWebhookController {
           method: 'POST',
           body: JSON.stringify({
             requests: body.requests,
-
             notifications: body.notifications,
           }),
           headers: {
             Authorization: `Basic ${Buffer.from(`${decodeEnv(process.env.WORKDAY_USERNAME)}:${decodeEnv(process.env.WORKDAY_PASS)}`).toString('base64')}`,
-            // 'Content-Type': 'application/json',
           },
         },
       );
 
       const response = await requestData.text();
 
-      lokiLogger.log({
-        level: 'info',
-        message: `Response from Workday. Status: ${requestData.status}. Body preview: ${response.substring(0, 200)}`,
-        api: LogApi.E_SIGN,
-        middleware: LogMiddleware.ZOHO_WEBHOOK,
-      });
+      if (!requestData.ok) {
+        lokiLogger.log({
+          level: 'error',
+          message: `Workday request failed. Status: ${requestData.status}. Body preview: ${response.substring(0, 200)}`,
+          status: 'failed',
+          api: LogApi.E_SIGN,
+          middleware: LogMiddleware.ZOHO_WEBHOOK,
+        });
+      } else {
+        lokiLogger.log({
+          level: 'info',
+          message: `Webhook processed and sent to Workday. Status: ${requestData.status}`,
+          status: 'success',
+          api: LogApi.E_SIGN,
+          middleware: LogMiddleware.ZOHO_WEBHOOK,
+        });
+      }
 
       return {
-        success: true,
-        message: 'Webhook received successfully',
+        success: requestData.ok,
+        message: requestData.ok
+          ? 'Webhook received successfully'
+          : 'Failed to send request to Workday',
         timestamp: new Date().toISOString(),
       };
     } catch (error) {
       lokiLogger.log({
         level: 'error',
         message: `Error from Workday: ${error instanceof Error ? error.message : String(error)}`,
+        status: 'failed',
         api: LogApi.E_SIGN,
         middleware: LogMiddleware.ZOHO_WEBHOOK,
       });
