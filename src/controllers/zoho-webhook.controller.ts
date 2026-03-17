@@ -23,11 +23,7 @@ export class ZohoWebhookController {
   @Post('e-sign')
   @HttpCode(HttpStatus.OK)
   @UseGuards(ZohoSignatureGuard)
-  async receiveWebhook(
-    @Body() body: unknown,
-
-    @Headers() headers: Record<string, string>,
-  ) {
+  async receiveWebhook(@Body() body: unknown) {
     // Extract partial info safely for logging, avoiding full payload
     const safeBody = body as Partial<ZohoWebhookBody>;
     const requestInfo = safeBody?.requests

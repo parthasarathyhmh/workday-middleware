@@ -16,6 +16,6 @@ export const lokiLogger = winston.createLogger({
       onConnectionError: (err) => console.error('Loki connection error:', err),
       basicAuth: `${decodeEnv(process.env.LOKI_USERNAME)}:${decodeEnv(process.env.LOKI_PASSWORD)}`,
     }),
-    new winston.transports.Console(),
+    // new winston.transports.Console(),
   ],
 });

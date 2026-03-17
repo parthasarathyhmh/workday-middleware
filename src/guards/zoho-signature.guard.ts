@@ -8,11 +8,11 @@ import {
 } from '@nestjs/common';
 import * as crypto from 'crypto';
 import { decodeEnv } from '../utils/decodeEnv.utils';
+import { lokiLogger } from 'src/logger/loki.logger';
+import { LogApi, LogMiddleware } from 'src/constants/log.constants';
 
 @Injectable()
 export class ZohoSignatureGuard implements CanActivate {
-  private readonly logger = new Logger(ZohoSignatureGuard.name);
-
   canActivate(context: ExecutionContext): boolean {
     const request = context
       .switchToHttp()
@@ -22,7 +22,13 @@ export class ZohoSignatureGuard implements CanActivate {
     const payload = request.body;
 
     if (!signature) {
-      this.logger.warn('Missing x-zoho-signature header');
+      lokiLogger.log({
+        level: 'error',
+        message: `Missing x-zoho-signature header`,
+        status: 'failed',
+        api: LogApi.E_SIGN,
+        middleware: LogMiddleware.ZOHO_WEBHOOK,
+      });
       throw new UnauthorizedException('Missing x-zoho-signature header');
     }
 
@@ -30,13 +36,25 @@ export class ZohoSignatureGuard implements CanActivate {
       typeof payload === 'string' ? payload : JSON.stringify(payload);
 
     if (!payloadString) {
-      this.logger.error('Request Body Not Found');
+      lokiLogger.log({
+        level: 'error',
+        message: `Request Body Not Found`,
+        status: 'failed',
+        api: LogApi.E_SIGN,
+        middleware: LogMiddleware.ZOHO_WEBHOOK,
+      });
       throw new UnauthorizedException('Request Body Not Found');
     }
 
     const secret = decodeEnv(process.env.ZOHO_WEBHOOK_KEY);
     if (!secret) {
-      this.logger.error('ZOHO_WEBHOOK_KEY environment variable is not defined');
+      lokiLogger.log({
+        level: 'error',
+        message: `ZOHO_WEBHOOK_KEY environment variable is not defined`,
+        status: 'failed',
+        api: LogApi.E_SIGN,
+        middleware: LogMiddleware.ZOHO_WEBHOOK,
+      });
       throw new UnauthorizedException(
         'Webhook verification configuration missing',
       );
@@ -56,25 +74,30 @@ export class ZohoSignatureGuard implements CanActivate {
       .update(payloadString)
       .digest('base64');
 
-    console.log('computedSignature', computedSignature);
-    console.log('signature', signature);
-
     const signatureBuffer = Buffer.from(signature, 'base64');
     const computedBuffer = Buffer.from(computedSignature, 'base64');
 
     if (signatureBuffer.length !== computedBuffer.length) {
-      this.logger.warn(
-        `Signature length mismatch. Computed=${computedSignature}, Received=${signature}`,
-      );
+      lokiLogger.log({
+        level: 'error',
+        message: `Signature length mismatch. Computed=${computedSignature}, Received=${signature}`,
+        status: 'failed',
+        api: LogApi.E_SIGN,
+        middleware: LogMiddleware.ZOHO_WEBHOOK,
+      });
       throw new UnauthorizedException('Invalid signature');
     }
 
     if (!crypto.timingSafeEqual(signatureBuffer, computedBuffer)) {
-      this.logger.warn('Signature mismatch');
+      lokiLogger.log({
+        level: 'error',
+        message: `Signature mismatch`,
+        status: 'failed',
+        api: LogApi.E_SIGN,
+        middleware: LogMiddleware.ZOHO_WEBHOOK,
+      });
       throw new UnauthorizedException('Invalid signature');
     }
-
-    this.logger.log('Hashes match,webhook payload is valid!!');
 
     return true;
   }
