@@ -47,12 +47,16 @@ import { APP_GUARD } from '@nestjs/core';
       password: decodeEnv(process.env.DB_PASSWORD) ?? '',
       database: decodeEnv(process.env.DB_DATABASE),
       entities: [JobPostEntity],
-      synchronize: false,
+      synchronize: true,
     }),
     TypeOrmModule.forFeature([JobPostEntity]),
     AuthModule,
   ],
-  controllers: [AppController, ZohoWebhookController, JobPostController],
+  controllers: [
+    AppController,
+    ZohoWebhookController,
+    JobPostController,
+  ],
   providers: [
     JobPostService,
     AppService,
