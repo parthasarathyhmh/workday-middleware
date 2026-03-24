@@ -5,7 +5,7 @@ import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
 import { AuthController } from './controllers/auth.controller';
 import { AuthService } from './services/auth.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
-import { UserService } from './services/user.services';
+import { UserService } from './services/user.service';
 import { JwtTokenService } from './services/jwt.service';
 import { JwtAuthGuard } from './guards/jwt.guard';
 import { decodeEnv } from './utils/decodeEnv.utils';

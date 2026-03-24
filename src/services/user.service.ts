@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { User } from 'src/entities/user.entity';
 import { decodeEnv } from '../utils/decodeEnv.utils';
+import { User } from 'src/interface/user.interface';
 
 @Injectable()
 export class UserService {
@@ -34,15 +34,15 @@ export class UserService {
     }
   }
 
-  async findByUsername(username: string): Promise<User | undefined> {
+  findByUsername(username: string): User | undefined {
     return this.users.find((user) => user.username === username);
   }
 
-  async findByEmail(email: string): Promise<User | undefined> {
+  findByEmail(email: string): User | undefined {
     return this.users.find((user) => user.email === email);
   }
 
-  async findById(id: string): Promise<User | undefined> {
+  findById(id: string): User | undefined {
     return this.users.find((user) => user.id === id);
   }
 

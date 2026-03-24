@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { TokenPayload } from 'src/services/jwt.service';
-import { UserService } from 'src/services/user.services';
+import { UserService } from 'src/services/user.service';
 import { decodeEnv } from '../utils/decodeEnv.utils';
 
 @Injectable()
@@ -20,8 +20,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: TokenPayload) {
-    const user = await this.userService.findById(payload.sub);
+  validate(payload: TokenPayload) {
+    const user = this.userService.findById(payload.sub);
 
     if (!user) {
       throw new UnauthorizedException('User not found');

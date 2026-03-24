@@ -13,7 +13,7 @@ import {
 import { JwtAuthGuard } from 'src/guards/jwt.guard';
 import { JobPost } from 'src/interface/jobPost.interface';
 import { lokiLogger } from 'src/logger/loki.logger';
-import { LogMiddleware, LogApi } from 'src/constants/log.constants';
+import { LogMiddleware, LogApi } from 'src/enum/log.enum';
 import { JobPostService } from 'src/services/jobPost.service';
 
 type JobPostResult =

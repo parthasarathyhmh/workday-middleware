@@ -1,5 +1,5 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { UserService } from './user.services';
+import { UserService } from './user.service';
 import { JwtTokenService, TokenResponse } from './jwt.service';
 
 @Injectable()
@@ -13,7 +13,7 @@ export class AuthService {
     username: string,
     password: string,
   ): Promise<TokenResponse> {
-    const user = await this.userService.findByUsername(username);
+    const user = this.userService.findByUsername(username);
 
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
@@ -43,7 +43,7 @@ export class AuthService {
       const payload =
         await this.jwtTokenService.verifyRefreshToken(refreshToken);
 
-      const user = await this.userService.findById(payload.sub);
+      const user = this.userService.findById(payload.sub);
 
       if (!user) {
         throw new UnauthorizedException('User not found');

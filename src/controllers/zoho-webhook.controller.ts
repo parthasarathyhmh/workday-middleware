@@ -12,7 +12,7 @@ import { ZohoWebhookValidationService } from '../services/zoho-webhook-validatio
 import { ZohoSignatureGuard } from 'src/guards/zoho-signature.guard';
 import { decodeEnv } from '../utils/decodeEnv.utils';
 import { lokiLogger } from 'src/logger/loki.logger';
-import { LogApi, LogMiddleware } from 'src/constants/log.constants';
+import { LogApi, LogMiddleware } from 'src/enum/log.enum';
 import { ZohoWebhookBody } from 'src/types/zoho-webhook.types';
 
 @Controller('webhooks/zoho')
