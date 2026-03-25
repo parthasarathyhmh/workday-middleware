@@ -60,6 +60,7 @@ export class JobPostController {
             api: LogApi.SAVE_JOB_POST,
             middleware: LogMiddleware.JOB_POST,
             jobpostingID: 'N/A',
+            designation: jobPost?.designation,
           });
           results.push({
             success: false,
@@ -77,6 +78,7 @@ export class JobPostController {
             jobpostingID: jobId,
             api: LogApi.SAVE_JOB_POST,
             middleware: LogMiddleware.JOB_POST,
+            designation: jobPost?.designation,
           });
           results.push({
             success: false,
@@ -99,6 +101,7 @@ export class JobPostController {
                 jobpostingID: jobId,
                 api: LogApi.SAVE_JOB_POST,
                 middleware: LogMiddleware.JOB_POST,
+                designation: jobPost?.designation,
               });
               results.push({
                 success: false,
@@ -115,6 +118,7 @@ export class JobPostController {
               jobpostingID: jobId,
               api: LogApi.SAVE_JOB_POST,
               middleware: LogMiddleware.JOB_POST,
+              designation: jobPost?.designation,
             });
             results.push({
               success: true,
@@ -130,6 +134,7 @@ export class JobPostController {
               jobpostingID: jobId,
               api: LogApi.SAVE_JOB_POST,
               middleware: LogMiddleware.JOB_POST,
+              designation: jobPost?.designation,
             });
             results.push({
               success: false,
@@ -152,6 +157,7 @@ export class JobPostController {
             jobpostingID: jobId,
             api: LogApi.SAVE_JOB_POST,
             middleware: LogMiddleware.JOB_POST,
+            designation: jobPost?.designation,
           });
           results.push({
             success: false,
@@ -169,6 +175,7 @@ export class JobPostController {
             jobpostingID: jobId,
             api: LogApi.SAVE_JOB_POST,
             middleware: LogMiddleware.JOB_POST,
+            designation: jobPost?.designation,
           });
           results.push({
             success: false,
@@ -189,6 +196,7 @@ export class JobPostController {
             jobpostingID: jobId,
             api: LogApi.SAVE_JOB_POST,
             middleware: LogMiddleware.JOB_POST,
+            designation: jobPost?.designation,
           });
           results.push({
             success: false,
@@ -206,6 +214,7 @@ export class JobPostController {
             jobpostingID: jobId,
             api: LogApi.SAVE_JOB_POST,
             middleware: LogMiddleware.JOB_POST,
+            designation: jobPost?.designation,
           });
           results.push({
             success: false,
@@ -228,6 +237,7 @@ export class JobPostController {
             jobpostingID: jobId,
             api: LogApi.SAVE_JOB_POST,
             middleware: LogMiddleware.JOB_POST,
+            designation: jobPost?.designation,
           });
           results.push({
             success: false,
@@ -249,6 +259,7 @@ export class JobPostController {
             jobpostingID: jobId,
             api: LogApi.SAVE_JOB_POST,
             middleware: LogMiddleware.JOB_POST,
+            designation: jobPost?.designation,
           });
           results.push({
             success: false,
@@ -270,6 +281,7 @@ export class JobPostController {
             jobpostingID: jobId,
             api: LogApi.SAVE_JOB_POST,
             middleware: LogMiddleware.JOB_POST,
+            designation: jobPost?.designation,
           });
 
           results.push({
@@ -285,6 +297,7 @@ export class JobPostController {
             jobpostingID: jobId,
             api: LogApi.SAVE_JOB_POST,
             middleware: LogMiddleware.JOB_POST,
+            designation: jobPost?.designation,
           });
           results.push({
             success: false,

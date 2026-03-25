@@ -91,8 +91,16 @@ export class JobPostService {
       return 'Product Engineering Services';
     }
 
+    const DATA_AND_AI_HUBS =["DH-CO-BU-ADAS"];
+    if(
+      input['competency hub'] === 'CO-TYPE1' &&
+      DATA_AND_AI_HUBS.includes(input.delivery_hub)
+    ){
+      return 'DATA & AI'
+    }
+
     if (input['competency hub'] === 'CO-TYPE1') {
-      return input.delivery_hub;
+      return 'Corporate Functions';
     }
   }
 

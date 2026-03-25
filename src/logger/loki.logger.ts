@@ -5,7 +5,15 @@ import winston from 'winston';
 
 export const lokiLogger = winston.createLogger({
   level: 'debug',
-  format: winston.format.json(),
+  format: winston.format.combine(
+    winston.format.timestamp({
+      format: () =>
+        new Date().toLocaleString('en-IN', {
+          timeZone: 'Asia/Kolkata',
+        }),
+    }),
+    winston.format.json(),
+  ),
   transports: [
     // new LokiTransport({
     //   host: `${decodeEnv(process.env.LOKI_HOST)}`,
