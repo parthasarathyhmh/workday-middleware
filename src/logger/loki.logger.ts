@@ -1,7 +1,13 @@
 import 'dotenv/config';
 import winston from 'winston';
-// import LokiTransport from 'winston-loki';
-// import { decodeEnv } from '../utils/decodeEnv.utils';
+import fs from 'fs';
+import path from 'path';
+import DailyRotateFile from 'winston-daily-rotate-file';
+
+const logDir = path.join(process.cwd(), 'logs');
+if (!fs.existsSync(logDir)) {
+  fs.mkdirSync(logDir, { recursive: true });
+}
 
 export const lokiLogger = winston.createLogger({
   level: 'debug',
@@ -12,18 +18,17 @@ export const lokiLogger = winston.createLogger({
           timeZone: 'Asia/Kolkata',
         }),
     }),
-    winston.format.json(),
+    winston.format.printf((info) => {
+      return JSON.stringify(info, null, 2); // 👈 key fix
+    }),
   ),
   transports: [
-    // new LokiTransport({
-    //   host: `${decodeEnv(process.env.LOKI_HOST)}`,
-    //   labels: { app: 'workday-add-auth' },
-    //   json: true,
-    //   batching: false,
-    //   replaceTimestamp: true,
-    //   onConnectionError: (err) => console.error('Loki connection error:', err),
-    //   basicAuth: `${decodeEnv(process.env.LOKI_USERNAME)}:${decodeEnv(process.env.LOKI_PASSWORD)}`,
-    // }),
     new winston.transports.Console(),
+    new DailyRotateFile({
+      dirname: logDir,
+      filename: 'logs-%DATE%.txt',
+      datePattern: 'YYYY-MM-DD',
+      maxFiles: '30d', // keep 30 days
+    }),
   ],
-});
+})
