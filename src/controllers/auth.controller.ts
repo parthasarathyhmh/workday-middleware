@@ -10,7 +10,9 @@ import {
 } from '@nestjs/common';
 import { CurrentUser } from 'src/decorators/current-user.decorator';
 import { Public } from 'src/decorators/public.decorator';
+import { LogApi, LogMiddleware } from 'src/enum/log.enum';
 import { JwtAuthGuard } from 'src/guards/jwt.guard';
+import { lokiLogger } from 'src/logger/loki.logger';
 import { AuthService } from 'src/services/auth.service';
 
 interface LoginDto {
@@ -40,6 +42,14 @@ export class AuthController {
     const { username, password } = loginDto;
 
     if (!username || !password) {
+      lokiLogger.log({
+        level: 'error',
+        message: 'Username and password are required',
+        status: 'failed',
+        api: LogApi.LOGIN,
+        middleware: LogMiddleware.AUTH,
+      });
+
       throw new UnauthorizedException('Username and password are required');
     }
 
