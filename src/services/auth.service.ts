@@ -1,6 +1,8 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { UserService } from './user.service';
 import { JwtTokenService, TokenResponse } from './jwt.service';
+import { lokiLogger } from 'src/logger/loki.logger';
+import { LogApi, LogMiddleware } from 'src/enum/log.enum';
 
 @Injectable()
 export class AuthService {
@@ -16,6 +18,13 @@ export class AuthService {
     const user = this.userService.findByUsername(username);
 
     if (!user) {
+      lokiLogger.log({
+        level: 'error',
+        message: 'Invalid username. User not found',
+        status: 'failed',
+        api: LogApi.LOGIN,
+        middleware: LogMiddleware.AUTH,
+      });
       throw new UnauthorizedException('Invalid credentials');
     }
 
@@ -25,6 +34,13 @@ export class AuthService {
     );
 
     if (!isPasswordValid) {
+      lokiLogger.log({
+        level: 'error',
+        message: 'Invalid password for user. Authentication failed',
+        status: 'failed',
+        api: LogApi.LOGIN,
+        middleware: LogMiddleware.AUTH,
+      });
       throw new UnauthorizedException('Invalid credentials');
     }
 

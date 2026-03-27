@@ -1,6 +1,7 @@
 export enum LogMiddleware {
   JOB_POST = 'Job Post',
   ZOHO_WEBHOOK = 'Zoho Webhook',
+  AUTH = 'Auth',
 }
 
 export enum LogApi {
@@ -9,4 +10,6 @@ export enum LogApi {
   GET_JOB_POST_BY_BU = 'GetJobPostByBu',
   GET_BU_LIST = 'GetBuList',
   E_SIGN = 'E-Sign',
+  GET_PROFILE = 'GetProfile',
+  LOGIN = 'Login',
 }

@@ -334,13 +334,13 @@ export class JobPostController {
       const jobPost = await this.jobPostService.findAll();
 
       if (jobPost.length === 0) {
-        lokiLogger.log({
-          level: 'info',
-          message: 'No job posts found in mysql',
-          status: 'success',
-          api: LogApi.GET_ALL_JOB_POSTS,
-          middleware: LogMiddleware.JOB_POST,
-        });
+        // lokiLogger.log({
+        //   level: 'info',
+        //   message: 'No job posts found in mysql',
+        //   status: 'success',
+        //   api: LogApi.GET_ALL_JOB_POSTS,
+        //   middleware: LogMiddleware.JOB_POST,
+        // });
         return {
           success: true,
           data: [],
@@ -349,13 +349,13 @@ export class JobPostController {
         };
       }
 
-      lokiLogger.log({
-        level: 'info',
-        message: `Found ${jobPost.length} job posts in mysql.`,
-        status: 'success',
-        api: LogApi.GET_ALL_JOB_POSTS,
-        middleware: LogMiddleware.JOB_POST,
-      });
+      // lokiLogger.log({
+      //   level: 'info',
+      //   message: `Found ${jobPost.length} job posts in mysql.`,
+      //   status: 'success',
+      //   api: LogApi.GET_ALL_JOB_POSTS,
+      //   middleware: LogMiddleware.JOB_POST,
+      // });
 
       return {
         success: true,
@@ -395,23 +395,23 @@ export class JobPostController {
       const jobPost = await this.jobPostService.findByBu(bu);
 
       if (jobPost.length === 0) {
-        lokiLogger.log({
-          level: 'info',
-          message: `No job post found for bu "${bu}" in mysql`,
-          status: 'success',
-          api: LogApi.GET_JOB_POST_BY_BU,
-          middleware: LogMiddleware.JOB_POST,
-        });
+        // lokiLogger.log({
+        //   level: 'info',
+        //   message: `No job post found for bu "${bu}" in mysql`,
+        //   status: 'success',
+        //   api: LogApi.GET_JOB_POST_BY_BU,
+        //   middleware: LogMiddleware.JOB_POST,
+        // });
         throw new NotFoundException(`Job post with bu "${bu}" not found`);
       }
 
-      lokiLogger.log({
-        level: 'info',
-        message: `Found job post ${jobPost.length} for bu "${bu}" in mysql.`,
-        status: 'success',
-        api: LogApi.GET_JOB_POST_BY_BU,
-        middleware: LogMiddleware.JOB_POST,
-      });
+      // lokiLogger.log({
+      //   level: 'info',
+      //   message: `Found job post ${jobPost.length} for bu "${bu}" in mysql.`,
+      //   status: 'success',
+      //   api: LogApi.GET_JOB_POST_BY_BU,
+      //   middleware: LogMiddleware.JOB_POST,
+      // });
 
       return {
         success: true,
@@ -443,13 +443,13 @@ export class JobPostController {
       const buList = await this.jobPostService.getBuList();
 
       if (buList.length === 0) {
-        lokiLogger.log({
-          level: 'info',
-          message: 'No bu found in mysql',
-          status: 'success',
-          api: LogApi.GET_BU_LIST,
-          middleware: LogMiddleware.JOB_POST,
-        });
+        // lokiLogger.log({
+        //   level: 'info',
+        //   message: 'No bu found in mysql',
+        //   status: 'success',
+        //   api: LogApi.GET_BU_LIST,
+        //   middleware: LogMiddleware.JOB_POST,
+        // });
         return {
           success: true,
           message: 'No bu found',
@@ -458,13 +458,13 @@ export class JobPostController {
         };
       }
 
-      lokiLogger.log({
-        level: 'info',
-        message: `Found ${buList.length} bu(s) in mysql.`,
-        status: 'success',
-        api: LogApi.GET_BU_LIST,
-        middleware: LogMiddleware.JOB_POST,
-      });
+      // lokiLogger.log({
+      //   level: 'info',
+      //   message: `Found ${buList.length} bu(s) in mysql.`,
+      //   status: 'success',
+      //   api: LogApi.GET_BU_LIST,
+      //   middleware: LogMiddleware.JOB_POST,
+      // });
 
       return {
         success: true,

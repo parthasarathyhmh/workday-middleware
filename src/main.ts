@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import * as bodyParser from 'body-parser';
+import { AllExceptionsFilter } from './filters/all-exceptions.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -10,6 +11,9 @@ async function bootstrap() {
     origin: ['http://localhost:3000', 'https://www.embitel.com'],
     credentials: true,
   });
+
+  // Enable Global Exception Filter for 404 and other errors
+  app.useGlobalFilters(new AllExceptionsFilter());
 
   //Enable Validation pipe
   app.useGlobalPipes(

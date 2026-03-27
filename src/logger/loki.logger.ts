@@ -31,4 +31,4 @@ export const lokiLogger = winston.createLogger({
       maxFiles: '30d', // keep 30 days
     }),
   ],
-})
+});
