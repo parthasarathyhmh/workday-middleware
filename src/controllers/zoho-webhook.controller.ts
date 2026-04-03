@@ -98,19 +98,22 @@ export class ZohoWebhookController {
 
     try {
       // basic auth, post method
-      const requestData = await fetch(
-        decodeEnv(process.env.WORKDAY_URL) || '',
-        {
-          method: 'POST',
-          body: JSON.stringify({
-            requests: body.requests,
-            notifications: body.notifications,
-          }),
-          headers: {
-            Authorization: `Basic ${Buffer.from(`${decodeEnv(process.env.WORKDAY_USERNAME)}:${decodeEnv(process.env.WORKDAY_PASS)}`).toString('base64')}`,
-          },
+      const workdayUrl = decodeEnv(process.env.WORKDAY_URL) ?? '';
+      const workDayPayload = JSON.stringify({
+        requests: body.requests,
+        notifications: body.notifications,
+      });
+      const requestData = await fetch(workdayUrl, {
+        method: 'POST',
+        body: JSON.stringify({
+          requests: body.requests,
+          notifications: body.notifications,
+        }),
+        headers: {
+          Authorization: `Basic ${Buffer.from(`${decodeEnv(process.env.WORKDAY_USERNAME)}:${decodeEnv(process.env.WORKDAY_PASS)}`).toString('base64')}`,
+          'Content-Type': 'application/json',
         },
-      );
+      });
 
       const response = await requestData.text();
 
@@ -121,6 +124,9 @@ export class ZohoWebhookController {
           status: 'failed',
           api: LogApi.E_SIGN,
           middleware: LogMiddleware.ZOHO_WEBHOOK,
+          workdayUrl: workdayUrl,
+          workDayPayload: workDayPayload,
+          workdayResponse: response,
         });
       } else {
         lokiLogger.log({

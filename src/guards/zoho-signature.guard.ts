@@ -26,6 +26,9 @@ export class ZohoSignatureGuard implements CanActivate {
         status: 'failed',
         api: LogApi.E_SIGN,
         middleware: LogMiddleware.ZOHO_WEBHOOK,
+        'z-zs-webhook-signature': signature,
+        payload,
+        headers: request.headers,
       });
       throw new UnauthorizedException('Missing x-zoho-signature header');
     }
@@ -40,6 +43,9 @@ export class ZohoSignatureGuard implements CanActivate {
         status: 'failed',
         api: LogApi.E_SIGN,
         middleware: LogMiddleware.ZOHO_WEBHOOK,
+        'z-zs-webhook-signature': signature,
+        payload,
+        headers: request.headers,
       });
       throw new UnauthorizedException('Request Body Not Found');
     }
@@ -52,6 +58,9 @@ export class ZohoSignatureGuard implements CanActivate {
         status: 'failed',
         api: LogApi.E_SIGN,
         middleware: LogMiddleware.ZOHO_WEBHOOK,
+        'z-zs-webhook-signature': signature,
+        payload,
+        headers: request.headers,
       });
       throw new UnauthorizedException(
         'Webhook verification configuration missing',
@@ -82,6 +91,9 @@ export class ZohoSignatureGuard implements CanActivate {
         status: 'failed',
         api: LogApi.E_SIGN,
         middleware: LogMiddleware.ZOHO_WEBHOOK,
+        'z-zs-webhook-signature': signature,
+        payload,
+        headers: request.headers,
       });
       throw new UnauthorizedException('Invalid signature');
     }
@@ -93,6 +105,9 @@ export class ZohoSignatureGuard implements CanActivate {
         status: 'failed',
         api: LogApi.E_SIGN,
         middleware: LogMiddleware.ZOHO_WEBHOOK,
+        'z-zs-webhook-signature': signature,
+        payload,
+        headers: request.headers,
       });
       throw new UnauthorizedException('Invalid signature');
     }
