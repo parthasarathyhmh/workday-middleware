@@ -11,6 +11,7 @@ export enum LogApi {
   GET_JOB_POST_BY_BU = 'GetJobPostByBu',
   GET_BU_LIST = 'GetBuList',
   CREATE_EMPLOYEE = 'CreateEmployee',
+  DELETE_EMPLOYEE = 'DeleteEmployee',
   E_SIGN = 'E-Sign',
   GET_PROFILE = 'GetProfile',
   LOGIN = 'Login',

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   HttpCode,
   HttpStatus,
   Post,
@@ -14,7 +15,7 @@ import {
 import { lokiLogger } from 'src/logger/loki.logger';
 import { LogApi, LogMiddleware } from 'src/enum/log.enum';
 
-interface CreateEmployeeResponse {
+interface EmployeeApiResponse {
   success: 'Y' | 'N';
   message: string;
 }
@@ -28,7 +29,7 @@ export class EmployeeController {
   @HttpCode(HttpStatus.CREATED)
   async createEmployee(
     @Body() body: Partial<CreateEmployeePayload>,
-  ): Promise<CreateEmployeeResponse> {
+  ): Promise<EmployeeApiResponse> {
     const validatedPayload =
       this.employeeService.employeePayloadValidator(body);
 
@@ -56,6 +57,7 @@ export class EmployeeController {
       const isEmailExists = await this.employeeService.findByEmail(
         payload.employee_email,
       );
+
       if (isEmailExists) {
         const message = `Employee email "${payload.employee_email}" already exists`;
         lokiLogger.log({
@@ -65,6 +67,22 @@ export class EmployeeController {
           api: LogApi.CREATE_EMPLOYEE,
           middleware: LogMiddleware.EMPLOYEE,
           employee_email: payload.employee_email,
+        });
+        return { success: 'N', message };
+      }
+
+      const isUsernameExists = await this.employeeService.findByUsername(
+        payload.username,
+      );
+      if (isUsernameExists) {
+        const message = `Employee with username "${payload.username}" already exists`;
+        lokiLogger.log({
+          level: 'error',
+          message,
+          status: 'N',
+          api: LogApi.CREATE_EMPLOYEE,
+          middleware: LogMiddleware.EMPLOYEE,
+          username: payload.username,
         });
         return { success: 'N', message };
       }
@@ -108,6 +126,66 @@ export class EmployeeController {
         status: 'N',
         api: LogApi.CREATE_EMPLOYEE,
         middleware: LogMiddleware.EMPLOYEE,
+      });
+      return { success: 'N', message };
+    }
+  }
+
+  @Delete()
+  @HttpCode(HttpStatus.OK)
+  async deleteEmployeeByEmail(
+    @Body() body: { employee_email?: string },
+  ): Promise<EmployeeApiResponse> {
+    const employeeEmail = body?.employee_email?.trim().toLowerCase();
+
+    if (!employeeEmail) {
+      const message = 'Missing required field: employee_email';
+      lokiLogger.log({
+        level: 'error',
+        message,
+        status: 'N',
+        api: LogApi.DELETE_EMPLOYEE,
+        middleware: LogMiddleware.EMPLOYEE,
+      });
+      return { success: 'N', message };
+    }
+
+    try {
+      const employee = await this.employeeService.findByEmail(employeeEmail);
+      if (!employee) {
+        const message = `Employee with email "${employeeEmail}" not found`;
+        lokiLogger.log({
+          level: 'error',
+          message,
+          status: 'N',
+          api: LogApi.DELETE_EMPLOYEE,
+          middleware: LogMiddleware.EMPLOYEE,
+          employee_email: employeeEmail,
+        });
+        return { success: 'N', message };
+      }
+
+      await this.employeeService.deleteByEmail(employeeEmail);
+
+      const message = 'Employee deleted successfully';
+      lokiLogger.log({
+        level: 'info',
+        message,
+        status: 'Y',
+        api: LogApi.DELETE_EMPLOYEE,
+        middleware: LogMiddleware.EMPLOYEE,
+        employee_email: employeeEmail,
+      });
+      return { success: 'Y', message };
+    } catch (error) {
+      const message = 'Failed to delete employee';
+      lokiLogger.log({
+        level: 'error',
+        message: `${message}: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        status: 'N',
+        api: LogApi.DELETE_EMPLOYEE,
+        middleware: LogMiddleware.EMPLOYEE,
+        employee_email: employeeEmail,
       });
       return { success: 'N', message };
     }

@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EmployeeEntity } from 'src/entity/employee.entity';
+import {
+  decryptEmployeeRow,
+  encryptEmployeeRow,
+  employeeSearchHash,
+} from 'src/utils/employee-encryption.utils';
 import { Repository } from 'typeorm';
 
 export interface CreateEmployeePayload {
@@ -19,21 +24,62 @@ export class EmployeeService {
   ) {}
 
   async findByEmail(employeeEmail: string) {
-    return this.employeeRepo.findOne({
-      where: { employee_email: employeeEmail },
+    const normalizedEmail = employeeEmail.trim().toLowerCase();
+    const employee = await this.employeeRepo.findOne({
+      where: {
+        employee_email_hash: employeeSearchHash(
+          'employee_email',
+          normalizedEmail,
+        ),
+      },
     });
+    if (employee) {
+      decryptEmployeeRow(employee as unknown as Record<string, unknown>);
+    }
+    return employee;
+  }
+
+  async findByUsername(username: string) {
+    const employee = await this.employeeRepo.findOne({
+      where: {
+        username_hash: employeeSearchHash('username', username),
+      },
+    });
+    if (employee) {
+      decryptEmployeeRow(employee as unknown as Record<string, unknown>);
+    }
+    return employee;
   }
 
   async findByWorkerId(workerId: string) {
-    return this.employeeRepo.findOne({
+    const employee = await this.employeeRepo.findOne({
       where: {
         worker_id: workerId,
       },
     });
+    if (employee) {
+      decryptEmployeeRow(employee as unknown as Record<string, unknown>);
+    }
+    return employee;
+  }
+
+  async deleteByEmail(employeeEmail: string) {
+    const normalizedEmail = employeeEmail.trim().toLowerCase();
+    const result = await this.employeeRepo.delete({
+      employee_email_hash: employeeSearchHash(
+        'employee_email',
+        normalizedEmail,
+      ),
+    });
+    return result.affected ?? 0;
   }
 
   async createEmployee(payload: CreateEmployeePayload) {
-    return this.employeeRepo.save(this.employeeRepo.create(payload));
+    const row = { ...payload } as Record<string, unknown>;
+    encryptEmployeeRow(row);
+    return this.employeeRepo.save(
+      this.employeeRepo.create(row as unknown as CreateEmployeePayload),
+    );
   }
 
   employeePayloadValidator(
