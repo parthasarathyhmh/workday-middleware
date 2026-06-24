@@ -5,62 +5,71 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import * as crypto from 'crypto';
-import { LogApi, LogMiddleware } from 'src/enum/log.enum';
-import { lokiLogger } from 'src/logger/loki.logger';
+
 import { decodeEnv } from '../utils/decodeEnv.utils';
+import {
+  createZohoLogPayload,
+  createZohoLogs,
+  maskSignature,
+} from 'src/utils/createZohoLogPayload.utils';
+import { ZohoWebhookBody } from 'src/types/zoho-webhook.types';
 
 @Injectable()
 export class ZohoSignatureGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const request = context
       .switchToHttp()
-      .getRequest<Request & { rawBody?: Buffer }>();
-
+      .getRequest<Request & { rawBody?: Buffer; traceId?: string }>();
+    const traceId = crypto.randomUUID();
     const signature = request.headers['x-zs-webhook-signature'] as string;
-    const payload = request.body;
+    const payload = request.body as Partial<ZohoWebhookBody>;
+    const logsData = createZohoLogPayload(signature, payload, traceId);
+
+    createZohoLogs({
+      success: true,
+      msg: 'Received Zoho webhook at /webhooks/zoho/e-sign',
+      logsData,
+    });
 
     if (!signature) {
-      lokiLogger.log({
-        level: 'error',
-        message: `Missing x-zoho-signature header`,
-        status: 'failed',
-        api: LogApi.E_SIGN,
-        middleware: LogMiddleware.ZOHO_WEBHOOK,
-        'z-zs-webhook-signature': signature,
-        payload,
-        headers: request.headers,
+      createZohoLogs({
+        success: false,
+        msg: 'Missing x-zs-webhook-signature header',
+        logsData,
       });
+
       throw new UnauthorizedException('Missing x-zoho-signature header');
+    } else {
+      createZohoLogs({
+        success: true,
+        msg: 'X-ZS-Webhook-Signature header is present',
+      });
     }
 
     const payloadString =
       typeof payload === 'string' ? payload : JSON.stringify(payload);
 
     if (!payloadString) {
-      lokiLogger.log({
-        level: 'error',
-        message: `Request Body Not Found`,
-        status: 'failed',
-        api: LogApi.E_SIGN,
-        middleware: LogMiddleware.ZOHO_WEBHOOK,
-        'z-zs-webhook-signature': signature,
-        payload,
-        headers: request.headers,
+      createZohoLogs({
+        success: false,
+        msg: 'Request Body Not Found',
+        logsData,
       });
+
       throw new UnauthorizedException('Request Body Not Found');
+    } else {
+      createZohoLogs({
+        success: true,
+        msg: 'Request Body Found',
+      });
     }
 
     const secret = decodeEnv(process.env.ZOHO_WEBHOOK_KEY);
     if (!secret) {
-      lokiLogger.log({
-        level: 'error',
-        message: `ZOHO_WEBHOOK_KEY environment variable is not defined`,
-        status: 'failed',
-        api: LogApi.E_SIGN,
-        middleware: LogMiddleware.ZOHO_WEBHOOK,
-        'z-zs-webhook-signature': signature,
-        payload,
-        headers: request.headers,
+      createZohoLogs({
+        success: false,
+        msg: 'ZOHO_WEBHOOK_KEY environment variable is not defined',
+        logsData,
       });
       throw new UnauthorizedException(
         'Webhook verification configuration missing',
@@ -83,34 +92,37 @@ export class ZohoSignatureGuard implements CanActivate {
 
     const signatureBuffer = Buffer.from(signature, 'base64');
     const computedBuffer = Buffer.from(computedSignature, 'base64');
+    const signatureValid = `Computed=${maskSignature(computedSignature)}, Received=${maskSignature(signature)}`;
 
     if (signatureBuffer.length !== computedBuffer.length) {
-      lokiLogger.log({
-        level: 'error',
-        message: `Signature length mismatch. Computed=${computedSignature}, Received=${signature}`,
-        status: 'failed',
-        api: LogApi.E_SIGN,
-        middleware: LogMiddleware.ZOHO_WEBHOOK,
-        'z-zs-webhook-signature': signature,
-        payload,
-        headers: request.headers,
+      createZohoLogs({
+        success: false,
+        msg: `Invalid Signature. Signature length mismatch. ${signatureValid}`,
+        logsData,
       });
       throw new UnauthorizedException('Invalid signature');
+    } else {
+      createZohoLogs({
+        success: true,
+        msg: `Signature length is valid. ${signatureValid}`,
+      });
     }
 
     if (!crypto.timingSafeEqual(signatureBuffer, computedBuffer)) {
-      lokiLogger.log({
-        level: 'error',
-        message: `Signature mismatch`,
-        status: 'failed',
-        api: LogApi.E_SIGN,
-        middleware: LogMiddleware.ZOHO_WEBHOOK,
-        'z-zs-webhook-signature': signature,
-        payload,
-        headers: request.headers,
+      createZohoLogs({
+        success: false,
+        msg: `Signature mismatch. ${signatureValid}`,
+        logsData,
       });
       throw new UnauthorizedException('Invalid signature');
+    } else {
+      createZohoLogs({
+        success: true,
+        msg: `Signature is valid. ${signatureValid}`,
+      });
     }
+
+    request.traceId = traceId;
 
     return true;
   }
