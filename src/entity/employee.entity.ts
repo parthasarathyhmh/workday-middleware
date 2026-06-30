@@ -7,7 +7,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-@Entity({ name: 'employees' })
+@Entity({ name: 'workday_employee_master' })
 @Index('uq_employees_employee_email_hash', ['employee_email_hash'], {
   unique: true,
 })
