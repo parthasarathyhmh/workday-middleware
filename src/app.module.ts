@@ -12,6 +12,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { JobPostEntity } from './entity/jobPost.entity';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { EmployeeEntity } from './entity/employee.entity';
+import { EmployeeController } from './controllers/employee.controller';
+import { EmployeeService } from './services/employee.service';
 
 @Module({
   imports: [
@@ -44,15 +47,21 @@ import { APP_GUARD } from '@nestjs/core';
       username: decodeEnv(process.env.DB_USERNAME),
       password: decodeEnv(process.env.DB_PASSWORD) ?? '',
       database: decodeEnv(process.env.DB_DATABASE),
-      entities: [JobPostEntity],
+      entities: [JobPostEntity, EmployeeEntity],
       synchronize: false,
     }),
-    TypeOrmModule.forFeature([JobPostEntity]),
+    TypeOrmModule.forFeature([JobPostEntity, EmployeeEntity]),
     AuthModule,
   ],
-  controllers: [AppController, ZohoWebhookController, JobPostController],
+  controllers: [
+    AppController,
+    ZohoWebhookController,
+    JobPostController,
+    EmployeeController,
+  ],
   providers: [
     JobPostService,
+    EmployeeService,
     AppService,
     ZohoWebhookValidationService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
