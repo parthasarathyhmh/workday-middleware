@@ -1,0 +1,12 @@
+export type { PurchaseOrderLogsDocument } from './purchase-order-logs.schema';
+export type { SupplierInvoiceLogsDocument } from './supplier-invoice-logs.schema';
+export type { CustomerMasterLogsDocument } from './customer-master-logs.schema';
+export type { SupplierMasterLogsDocument } from './supplier-master-logs.schema';
+export type { SupplierPaymentDetailsLogsDocument } from './supplier-payment-details-logs.schema';
+export type { CustomerInvoiceLogsDocument } from './customer-invoice-logs.schema';
+export type { HrMasterLogsDocument } from './hr-master-logs.schema';
+export type { AssetMasterLogsDocument } from './asset-master-logs.schema';
+export type { ExpensesLogsDocument } from './expenses-logs.schema';
+export type { SpendAuthorizationsLogsDocument } from './spend-authorizations-logs.schema';
+export type { GlPostingsLogsDocument } from './gl-postings-logs.schema';
+export type { ProjectLogsDocument } from './project-logs.schema';

@@ -15,13 +15,31 @@ import { APP_GUARD } from '@nestjs/core';
 import { EmployeeEntity } from './entity/employee.entity';
 import { EmployeeController } from './controllers/employee.controller';
 import { EmployeeService } from './services/employee.service';
+import { MongooseModule } from '@nestjs/mongoose';
+import { ScheduleModule } from '@nestjs/schedule';
+import { WorkDayBackupLogsModule } from './workday-backup.module';
+import { MailModule } from './mail/mail.module';
 
 @Module({
   imports: [
+    ScheduleModule.forRoot(),
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '.env',
     }),
+    MongooseModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: () => {
+        const uri = decodeEnv(process.env.MONGODB_URI);
+        if (!uri) {
+          throw new Error(
+            'MONGODB_URI is not set or empty after base64 decode; required for MongoDB',
+          );
+        }
+        return { uri };
+      },
+    }),
+    WorkDayBackupLogsModule,
     ThrottlerModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -52,6 +70,7 @@ import { EmployeeService } from './services/employee.service';
     }),
     TypeOrmModule.forFeature([JobPostEntity, EmployeeEntity]),
     AuthModule,
+    MailModule,
   ],
   controllers: [
     AppController,

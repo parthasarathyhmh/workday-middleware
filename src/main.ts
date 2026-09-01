@@ -33,5 +33,8 @@ async function bootstrap() {
   );
 
   await app.listen(process.env.PORT ?? 3000);
+  const httpServer = app.getHttpServer();
+  httpServer.requestTimeout = 180_000;
+  httpServer.headersTimeout = 185_000;
 }
 bootstrap();
