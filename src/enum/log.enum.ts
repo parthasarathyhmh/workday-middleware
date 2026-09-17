@@ -15,6 +15,7 @@ export enum LogMiddleware {
   SPEND_AUTHORIZATIONS_LOGS = 'Spend Authorizations Logs',
   GL_POSTINGS_LOGS = 'GL Postings Logs',
   PROJECT_LOGS = 'Project Logs',
+  WORKDAY_EVENTS = 'Workday Events',
 }
 
 export enum LogApi {
@@ -51,4 +52,6 @@ export enum LogApi {
   SAVE_GL_POSTINGS_LOGS = 'SaveGlPostingsLogs',
   PROJECT_LOGS_CRON = 'ProjectLogsCron',
   SAVE_PROJECT_LOGS = 'SaveProjectLogs',
+  WORKDAY_EVENTS_CRON = 'WorkdayEventsCron',
+  WORKDAY_EVENT_DETAILS = 'WorkdayEventDetails',
 }

@@ -18,6 +18,7 @@ import { EmployeeService } from './services/employee.service';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ScheduleModule } from '@nestjs/schedule';
 import { WorkDayBackupLogsModule } from './workday-backup.module';
+import { WorkdayEventsModule } from './workday-events.module';
 import { MailModule } from './mail/mail.module';
 
 @Module({
@@ -40,6 +41,7 @@ import { MailModule } from './mail/mail.module';
       },
     }),
     WorkDayBackupLogsModule,
+    WorkdayEventsModule,
     ThrottlerModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
