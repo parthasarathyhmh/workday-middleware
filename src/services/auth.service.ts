@@ -15,7 +15,7 @@ export class AuthService {
     username: string,
     password: string,
   ): Promise<TokenResponse> {
-    const user = this.userService.findByUsername(username);
+    const user = await this.userService.findByUsername(username);
 
     if (!user) {
       lokiLogger.log({

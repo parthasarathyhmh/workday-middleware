@@ -24,7 +24,7 @@ const createLokiLogger = (options: {
           console.error(`${options.connectionErrorLabel}:`, err),
         basicAuth: `${options.username}:${options.password}`,
       }),
-      // new winston.transports.Console(),
+      new winston.transports.Console(),
     ],
   });
 
