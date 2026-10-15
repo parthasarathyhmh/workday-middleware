@@ -48,7 +48,7 @@ export class WorkdayEventsScheduler {
         middleware: LogMiddleware.WORKDAY_EVENTS,
       });
 
-      // console.log('Events:- ', events.length);
+      console.log('Events:- ', events.length);
 
       for (const event of events) {
         s3LokiLogger.log({
